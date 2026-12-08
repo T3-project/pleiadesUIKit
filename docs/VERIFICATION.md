@@ -59,3 +59,25 @@ nguyên. Phép kiểm tra preedit trong lượt này chạy trong Chromium. Nh�
 thủ công bằng Fcitx5-Unikey trên Wayland còn chờ nghiệm thu.
 
 Xem [ảnh native trước/sau và các workspace](MODERN_UI.md#đánh-giá-trực-quan).
+
+## Compact title bar và typography
+
+34 Vitest, 16 Playwright Chromium và 10 Rust test đạt. Playwright kiểm tra
+title bar, zoom, typography UI và editor độc lập, caret, selection, preedit
+tiếng Việt và vị trí dòng hiển thị của danh sách ảo hóa. Kiểm tra bridge
+xác minh native state đầy đủ không phát sinh truy vấn maximize/fullscreen
+lặp lại.
+
+Gallery và ứng dụng tạo từ npm tarball chạy bằng WebKitGTK trên Wayland.
+Hai app cùng nhận cập nhật nguyên tử cho chiều cao title bar và cỡ chữ
+UI/editor, giữ giá trị hợp lệ khi JSON lỗi, và trở về mặc định khi file
+bị xóa. Gallery liệt kê 262 family qua Fontconfig trên máy thử.
+
+Trên Mutter riêng với Fcitx5-Unikey thật, gõ Telex để có preedit `chào`,
+đổi font tài liệu và cỡ chữ lên 23 px qua theme dùng chung, rồi bấm Space.
+Preedit được giữ và `chào ` được commit đúng một lần. Vị trí pixel của
+candidate popup còn chờ kiểm tra thủ công. Khi chuyển focus sang cửa sổ
+thứ hai trong phiên composition tiếp theo, cửa sổ đầu commit đúng một
+lần. Nội dung cuối là `chào chào`.
+
+Xem [ảnh và cách cấu hình](TYPOGRAPHY.md) và [phép đo kéo cửa sổ](WINDOW_PERFORMANCE.md).

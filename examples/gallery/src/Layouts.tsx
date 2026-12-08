@@ -111,7 +111,7 @@ function TextLayout({ mode }: { mode: 'notes' | 'ide' }) {
       ? <SourceEditor key={current.title} value={current.body} onChange={updateDocument} />
       : <>
         <span className="note-path"><NotebookPen size={14} aria-hidden /> Notebook <span aria-hidden>›</span> {current.title}</span>
-        <TextArea className="document-text" aria-label="Document text" value={current.body} spellCheck
+        <TextArea className="document-text p-editor-typography" aria-label="Document text" value={current.body} spellCheck
           placeholder="Write a note…" onChange={event => updateDocument(event.target.value)} />
       </>}
   </Panel>;
@@ -133,11 +133,11 @@ function TextLayout({ mode }: { mode: 'notes' | 'ide' }) {
 function SourceEditor({ value, onChange }: { value: string; onChange: (body: string) => void }) {
   const lineNumbers = useRef<HTMLDivElement>(null);
 
-  return <div className="source-editor">
+  return <div className="source-editor p-code-typography">
     <div className="line-number-gutter" aria-hidden="true">
       <div ref={lineNumbers}>{value.split('\n').map((_, index) => <div key={index}>{index + 1}</div>)}</div>
     </div>
-    <TextArea className="document-text" aria-label="Document text" value={value} wrap="off" spellCheck={false}
+    <TextArea className="document-text p-code-typography" aria-label="Document text" value={value} wrap="off" spellCheck={false}
       onScroll={event => {
         if (lineNumbers.current) lineNumbers.current.style.transform = `translateY(${-event.currentTarget.scrollTop}px)`;
       }} onChange={event => onChange(event.target.value)} />

@@ -90,3 +90,26 @@ test('reduced motion keeps the native caret and ordinary input', async ({ page }
   await expect(caret(page)).toBeHidden();
   await expect(editor(page)).not.toHaveClass(/p-smooth-caret-active/);
 });
+
+
+test('typography remeasures the caret without replacing live composition', async ({ page }) => {
+  await editor(page).fill('Xin ');
+  await page.keyboard.press('End');
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Input.imeSetComposition', { text: 'chào', selectionStart: 4, selectionEnd: 4 });
+  await expectCaretAtSelection(page);
+  await editor(page).evaluate(element => {
+    const target = element.ownerDocument.documentElement;
+    target.style.setProperty('--p-editor-font-size', '23px');
+    target.style.setProperty('--p-editor-font-family', 'serif');
+    target.style.setProperty('--p-editor-line-height', '1.8');
+    window.dispatchEvent(new Event('pleiades:typography'));
+  });
+  await expect(editor(page)).toBeFocused();
+  await expect(editor(page)).toHaveCSS('font-size', '23px');
+  await expect(page.getByText('Composing', { exact: true })).toBeVisible();
+  await expectCaretAtSelection(page);
+  await cdp.send('Input.insertText', { text: 'chào' });
+  await expect(editor(page)).toHaveText('Xin chào');
+  await cdp.detach();
+});

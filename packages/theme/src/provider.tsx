@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { resolveTheme } from './settings.js';
 import type { ResolvedTheme, ThemeOverrides } from './settings.js';
@@ -42,6 +42,7 @@ export function ThemeProvider({ children, source, defaults, overrides }: {
     setShared(initialThemeState);
     if (source) return subscribeTheme(source, setShared);
   }, [source]);
+  const previousTypography = useRef('');
   useDocumentEffect(() => {
     const root = document.documentElement;
     const attributes = {
@@ -54,6 +55,11 @@ export function ThemeProvider({ children, source, defaults, overrides }: {
     const originalStyles = Object.keys(theme.css).map(name => [name, root.style.getPropertyValue(name), root.style.getPropertyPriority(name)] as const);
     for (const [name, value] of Object.entries(attributes)) root.setAttribute(name, value);
     for (const [name, value] of Object.entries(theme.css)) root.style.setProperty(name, value);
+    const typography = JSON.stringify(theme.typography) + theme.css['--p-font-family'];
+    if (typography !== previousTypography.current) {
+      previousTypography.current = typography;
+      document.defaultView?.dispatchEvent(new Event('pleiades:typography'));
+    }
     return () => {
       for (const [name, value] of originalAttributes) {
         if (value === null) root.removeAttribute(name);

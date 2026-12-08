@@ -1,5 +1,6 @@
 const COMMANDS: &[&str] = &[
     "theme_snapshot",
+    "system_fonts",
     "frame_state",
     "close_ready",
     "close_response",

@@ -29,7 +29,10 @@ test('window chrome responds to native state and sends scoped window commands', 
     let releaseFocusSnapshot!: () => void;
     const focusSnapshot = new Promise<void>(resolve => { releaseFocusSnapshot = resolve; });
     const state = { focused: true, maximized: false, fullscreen: false, tiled: false, decorationLayout: ':close' as string | null };
-    const frameState = () => ({ tiled: state.tiled, decorationLayout: state.decorationLayout });
+    const frameState = () => ({
+      tiled: state.tiled, maximized: state.maximized, fullscreen: state.fullscreen,
+      decorationLayout: state.decorationLayout,
+    });
     const calls: WindowMock['calls'] = [];
 
     const emit = async (event: string, payload: unknown) => {
@@ -133,7 +136,7 @@ test('window chrome responds to native state and sends scoped window commands', 
   await expect(controls).toHaveCount(1);
   await expect(close).toHaveCSS('border-radius', '50%');
   await expect(close).toHaveCSS('width', '24px');
-  await expect(titlebar).toHaveCSS('height', '46px');
+  await expect(titlebar).toHaveCSS('height', '37px');
 
   // The newer system layout wins over the delayed close-only IPC snapshot.
   await page.evaluate(() => window.pleiadesWindowMock.setState({
@@ -235,4 +238,5 @@ test('window chrome responds to native state and sends scoped window commands', 
   expect(listen).toBeGreaterThanOrEqual(0);
   expect(ready).toBeGreaterThan(listen);
   expect(calls.some(call => call.command === 'plugin:window|destroy')).toBe(false);
+  expect(calls.some(call => call.command === 'plugin:window|is_maximized' || call.command === 'plugin:window|is_fullscreen')).toBe(false);
 });

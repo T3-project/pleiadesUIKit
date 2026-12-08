@@ -45,7 +45,10 @@
         "workspaceGap",
         "workspaceInset",
         "panelPadding",
-        "panelToolbarHeight"
+        "panelToolbarHeight",
+        "titlebarPadding",
+        "titlebarGap",
+        "windowControlIconSize"
       ],
       "additionalProperties": false,
       "properties": {
@@ -88,6 +91,18 @@
         "panelToolbarHeight": {
           "type": "integer",
           "minimum": 0
+        },
+        "titlebarPadding": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "titlebarGap": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "windowControlIconSize": {
+          "type": "integer",
+          "minimum": 0
         }
       }
     },
@@ -102,7 +117,13 @@
         "editorFontWeight",
         "fontHeading",
         "fontWeightStrong",
-        "modernFontFamily"
+        "modernFontFamily",
+        "lineHeight",
+        "editorFontSize",
+        "editorLineHeight",
+        "codeFontSize",
+        "codeFontWeight",
+        "codeLineHeight"
       ],
       "additionalProperties": false,
       "properties": {
@@ -138,6 +159,30 @@
         },
         "modernFontFamily": {
           "type": "string"
+        },
+        "lineHeight": {
+          "type": "number",
+          "minimum": 0
+        },
+        "editorFontSize": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "editorLineHeight": {
+          "type": "number",
+          "minimum": 0
+        },
+        "codeFontSize": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "codeFontWeight": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "codeLineHeight": {
+          "type": "number",
+          "minimum": 0
         }
       }
     },

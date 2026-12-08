@@ -30,3 +30,14 @@
   .p-smooth-caret-active { caret-color: auto; }
   .p-smooth-caret { display: none; }
 }
+
+.p-editor-typography {
+  font: var(--p-editor-font-weight, 550) var(--p-editor-font-size, 14px) /
+    var(--p-editor-line-height, 1.6) var(--p-editor-font-family, system-ui);
+}
+
+.p-code-typography {
+  font: var(--p-code-font-weight, 400) var(--p-code-font-size, 14px) /
+    var(--p-code-line-height, 1.5) var(--p-code-font-family, monospace);
+  font-variant-ligatures: var(--p-code-font-ligatures, none);
+}

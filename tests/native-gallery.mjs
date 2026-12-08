@@ -78,6 +78,11 @@ try {
   await gallery.check("document.querySelector('.p-app-shell')?.dataset.layoutPreset", 'modern');
   await gallery.check("document.documentElement.dataset.pleiadesPalette", 'modern');
   await gallery.check("location.protocol", 'tauri:');
+  const fontCount = "document.querySelector('.font-status[role=status]')?.textContent ?? ''";
+  await gallery.evaluate("document.querySelector('.settings-details').open = true; Array.from(document.querySelectorAll('button')).find(button => button.textContent.trim() === 'Refresh system fonts').click()");
+  await gallery.check(`/^[1-9][0-9]* installed families$/.test(${fontCount})`, true);
+  const listedFonts = "Array.from(document.querySelectorAll('.settings-details datalist:first-of-type option'), option => option.value)";
+  await gallery.check(`(() => { const fonts = ${listedFonts}; return fonts.length > 3 && new Set(fonts.map(name => name.toLowerCase())).size === fonts.length; })()`, true);
   await gallery.evaluate("document.querySelector('[aria-label=\"Zoom in\"]').click()");
   await gallery.check("document.querySelector('[aria-label^=\"Reset zoom\"]').textContent.trim()", '110%');
   await gallery.evaluate("document.querySelector('[aria-label^=\"Reset zoom\"]').click()");
@@ -103,14 +108,25 @@ try {
   const status = "document.querySelector('.shared-status [role=status]')?.textContent";
   const gap = "document.documentElement.style.getPropertyValue('--p-workspace-gap')";
   const palette = "document.documentElement.dataset.pleiadesPalette";
+  const uiSize = "document.documentElement.style.getPropertyValue('--p-font-size')";
+  const editorSize = "document.documentElement.style.getPropertyValue('--p-editor-font-size')";
+  const titlebarHeight = "document.querySelector('.p-header-bar').getBoundingClientRect().height";
   const expectAll = (expression, value) => Promise.all(open.map(app => app.check(expression, value)));
 
   await mkdir(theme, { recursive: true });
-  await setTheme({ schemaVersion: 1, appearance: { mode: 'dark', palette: 'default', workspaceGap: 8, controlRadius: 0 } });
+  await setTheme({
+    schemaVersion: 1, appearance: { mode: 'dark', palette: 'default', workspaceGap: 8, controlRadius: 0 },
+    window: { titlebarHeight: 52 },
+    typography: { ui: { fontSize: 16, fontFamily: 'Adwaita Sans' }, editor: { fontSize: 22 }, code: { ligatures: true } },
+  });
   await gallery.check(status, 'Shared theme loaded');
   await expectAll(radius, '0px');
   await expectAll(gap, '8px');
   await expectAll(palette, 'default');
+  await expectAll(uiSize, '16px');
+  await expectAll(editorSize, '22px');
+  await expectAll(titlebarHeight, 52);
+  if (consumer) await consumer.check("getComputedStyle(document.querySelector('#draft')).fontSize", '22px');
   await setTheme({ schemaVersion: 1, appearance: { mode: 'invalid', controlRadius: 12 } });
   await gallery.check(status, 'Keeping last valid theme');
   await setTheme({ schemaVersion: 1, appearance: { mode: 'dark', controlRadius: 4 } });
@@ -120,6 +136,9 @@ try {
   await gallery.check(status, 'Built-in defaults');
   await expectAll(radius, '6px');
   await expectAll(gap, '6px');
+  await expectAll(uiSize, '13px');
+  await expectAll(editorSize, '14px');
+  await expectAll(titlebarHeight, 37);
 
   for (const app of open) {
     await app.evaluate("setTimeout(() => document.querySelector('[aria-label=\"Close window\"]').click(), 250); true");

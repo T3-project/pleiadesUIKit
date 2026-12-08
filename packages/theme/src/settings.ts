@@ -1,5 +1,7 @@
 import { contrastRatio, readableAccent, tokens } from '@pleiades/design';
 import type { ColorMode, ColorScheme, Density, ThemePalette } from '@pleiades/design';
+import { mergeTypography, resolveTypography, typographyProperties } from './typography.js';
+import type { ResolvedTypography, TypographyOverrides } from './typography.js';
 import schema from './theme.schema.json' with { type: 'json' };
 
 export interface ThemeOverrides {
@@ -16,18 +18,21 @@ export interface ThemeOverrides {
     fontSize?: number;
     fontWeight?: number;
   };
-  window?: { radius?: number; controlPlacement?: 'system' | 'left' | 'right' };
+  window?: { radius?: number; titlebarHeight?: number; controlPlacement?: 'system' | 'left' | 'right' };
+  typography?: TypographyOverrides;
   motion?: {
     enabled?: boolean;
     durationMs?: number;
     caretDurationMs?: number;
     smoothCaret?: boolean;
     smoothScrolling?: boolean;
+    reducedMotion?: boolean;
   };
 }
 export type ThemeConfig = ThemeOverrides & { schemaVersion: 1 };
 export interface ResolvedTheme {
   scheme: ColorScheme;
+  typography: ResolvedTypography;
   appearance: Required<NonNullable<ThemeOverrides['appearance']>>;
   window: Required<NonNullable<ThemeOverrides['window']>>;
   motion: Required<NonNullable<ThemeOverrides['motion']>>;
@@ -35,7 +40,7 @@ export interface ResolvedTheme {
 }
 
 type SchemaRule = {
-  type?: 'object' | 'string' | 'boolean' | 'integer';
+  type?: 'object' | 'string' | 'boolean' | 'integer' | 'number';
   const?: unknown;
   enum?: readonly string[];
   properties?: Record<string, SchemaRule>;
@@ -63,7 +68,9 @@ function validate(value: unknown, rule: SchemaRule, path: string): void {
       break;
     }
     case 'integer':
-      if (typeof value !== 'number' || !Number.isInteger(value) || value < rule.minimum! || value > rule.maximum!) {
+    case 'number':
+      if (typeof value !== 'number' || !Number.isFinite(value)
+        || (rule.type === 'integer' && !Number.isInteger(value)) || value < rule.minimum! || value > rule.maximum!) {
         throw new Error(`Invalid ${path}`);
       }
       break;
@@ -105,6 +112,9 @@ function validatedLayer(layer: ThemeOverrides, name: string) {
   const values = {
     appearance: present(layer.appearance),
     window: present(layer.window),
+    typography: Object.fromEntries(Object.entries(layer.typography ?? {}).map(([kind, profile]) =>
+      [kind, profile && typeof profile === 'object' && !Array.isArray(profile) ? present(profile) : profile],
+    )) as TypographyOverrides,
     motion: present(layer.motion),
   };
   validate({ schemaVersion: 1, ...values }, schema as SchemaRule, name);
@@ -143,24 +153,30 @@ export function resolveTheme(
   const strongForeground = contrastRatio(controlAccent, '#000000') >= contrastRatio(controlAccent, '#ffffff')
     ? '#000000'
     : '#ffffff';
-  const window = { radius: tokens.geometry.windowRadius, controlPlacement: 'system' as const, ...baseline.window, ...shared.window, ...application.window };
+  const window = { radius: tokens.geometry.windowRadius, titlebarHeight: tokens.geometry.headerHeight, controlPlacement: 'system' as const, ...baseline.window, ...shared.window, ...application.window };
   const motion = {
     enabled: true,
     durationMs: tokens.motion.durationMs,
     caretDurationMs: tokens.motion.caretDurationMs,
     smoothCaret: true,
     smoothScrolling: true,
+    reducedMotion: false,
     ...baseline.motion,
     ...shared.motion,
     ...application.motion,
   };
-  motion.enabled &&= !preferences.reducedMotion;
+  motion.reducedMotion ||= preferences.reducedMotion;
+  motion.enabled &&= !motion.reducedMotion;
   motion.smoothCaret &&= motion.enabled;
   motion.smoothScrolling &&= motion.enabled;
-  const baseFont = appearance.palette === 'modern' ? tokens.typography.modernFontFamily : tokens.typography.fontFamily;
-  const font = appearance.fontFamily === 'system-ui' ? baseFont : `"${appearance.fontFamily}", ${baseFont}`;
+  const typography = resolveTypography(...[baseline, shared, application].map(layer => mergeTypography(
+    { ui: { fontFamily: layer.appearance?.fontFamily, fontSize: layer.appearance?.fontSize, fontWeight: layer.appearance?.fontWeight } },
+    layer.typography,
+  )));
   return {
-    scheme, appearance: { ...appearance, accent }, window, motion,
+    scheme, typography,
+    appearance: { ...appearance, accent, fontFamily: typography.ui.fontFamily, fontSize: typography.ui.fontSize, fontWeight: typography.ui.fontWeight },
+    window, motion,
     css: {
       '--p-accent': accent,
       '--p-accent-ui': controlAccent,
@@ -171,13 +187,16 @@ export function resolveTheme(
       '--p-workspace-gap': `${appearance.workspaceGap}px`,
       '--p-workspace-inset': `${appearance.workspaceInset}px`,
       '--p-window-radius': `${window.radius}px`,
-      '--p-font-family': font,
-      '--p-font-size': `${appearance.fontSize}px`,
-      '--p-font-secondary': `${Math.max(11, appearance.fontSize - 2)}px`,
-      '--p-font-heading': `${appearance.fontSize + tokens.typography.fontHeading - tokens.typography.fontSize}px`,
-      '--p-font-weight': String(appearance.fontWeight),
+      '--p-header-height': `${window.titlebarHeight}px`,
+      ...typographyProperties(typography, appearance.palette === 'modern'),
       '--p-duration': `${motion.enabled ? motion.durationMs : 0}ms`,
       '--p-caret-duration': `${motion.enabled ? motion.caretDurationMs : 0}ms`,
     },
   };
 }
+
+export function isFontFamily(value: string): boolean {
+  return fontFamilyPattern.test(value);
+}
+
+const fontFamilyPattern = new RegExp(schema.properties.typography.properties.ui.properties.fontFamily.pattern, 'u');

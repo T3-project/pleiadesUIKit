@@ -17,6 +17,7 @@
     "core:window:allow-close",
     "core:webview:allow-set-webview-zoom",
     "pleiades-desktop:allow-theme-snapshot",
+    "pleiades-desktop:allow-system-fonts",
     "pleiades-desktop:allow-frame-state",
     "pleiades-desktop:allow-close-ready",
     "pleiades-desktop:allow-close-response"

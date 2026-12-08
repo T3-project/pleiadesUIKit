@@ -17,18 +17,15 @@ fn configure_linux<R: Runtime>(window: &Window<R>, state: SharedWindow) -> tauri
 
     let gtk_window = window.gtk_window()?;
     if let Some(surface) = gtk_window.window() {
-        state.lock().unwrap().tiled = is_tiled(surface.state());
+        update_mode(&state, surface.state());
     }
     watch_decoration_layout(window, &gtk_window, &state);
 
     let event_window = window.clone();
     gtk_window.connect_window_state_event(move |_widget, event| {
-        let frame = {
-            let mut state = state.lock().unwrap();
-            state.tiled = is_tiled(event.new_window_state());
-            state.frame_state()
-        };
-        emit_frame(&event_window, frame);
+        if let Some(frame) = update_mode(&state, event.new_window_state()) {
+            emit_frame(&event_window, frame);
+        }
         Propagation::Proceed
     });
 
@@ -104,6 +101,20 @@ fn emit_frame<R: Runtime>(window: &Window<R>, frame: crate::FrameState) {
 }
 
 #[cfg(target_os = "linux")]
+fn update_mode(state: &SharedWindow, flags: gtk::gdk::WindowState) -> Option<crate::FrameState> {
+    use gtk::gdk::WindowState;
+    let tiled = is_tiled(flags);
+    let maximized = Some(flags.contains(WindowState::MAXIMIZED));
+    let fullscreen = Some(flags.contains(WindowState::FULLSCREEN));
+    let mut state = state.lock().unwrap();
+    if (state.tiled, state.maximized, state.fullscreen) == (tiled, maximized, fullscreen) {
+        return None;
+    }
+    (state.tiled, state.maximized, state.fullscreen) = (tiled, maximized, fullscreen);
+    Some(state.frame_state())
+}
+
+#[cfg(target_os = "linux")]
 fn is_tiled(state: gtk::gdk::WindowState) -> bool {
     use gtk::gdk::WindowState;
     state.intersects(
@@ -113,4 +124,26 @@ fn is_tiled(state: gtk::gdk::WindowState) -> bool {
             | WindowState::BOTTOM_TILED
             | WindowState::LEFT_TILED,
     )
+}
+
+#[cfg(all(test, target_os = "linux"))]
+mod tests {
+    use super::*;
+    use gtk::gdk::WindowState;
+
+    #[test]
+    fn only_meaningful_window_modes_request_an_event() {
+        let state = SharedWindow::default();
+        assert!(update_mode(&state, WindowState::empty()).is_some());
+        assert!(update_mode(&state, WindowState::FOCUSED).is_none());
+        assert!(update_mode(&state, WindowState::MAXIMIZED)
+            .unwrap()
+            .maximized
+            .unwrap());
+        assert!(update_mode(&state, WindowState::MAXIMIZED | WindowState::FOCUSED).is_none());
+        assert!(update_mode(&state, WindowState::FULLSCREEN)
+            .unwrap()
+            .fullscreen
+            .unwrap());
+    }
 }

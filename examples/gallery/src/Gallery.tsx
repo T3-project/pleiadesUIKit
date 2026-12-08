@@ -1,21 +1,23 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Blocks, Braces, CircleGauge, List, Mail, Maximize2, Minimize2, Minus, NotebookPen, PanelLeft,
-  PanelRight, Plus, TextCursorInput, Waypoints,
+  PanelRight, Plus, TextCursorInput, Type, Waypoints,
 } from 'lucide-react';
-import { modernThemeDefaults, ThemeProvider, useTheme } from '@pleiades/theme';
-import type { ThemeOverrides } from '@pleiades/theme';
+import { mergeTypography, modernThemeDefaults, ThemeProvider, useTheme } from '@pleiades/theme';
+import type { ThemeOverrides, TypographyOverrides } from '@pleiades/theme';
 import { tauriThemeSource } from '@pleiades/theme/tauri';
 import { HeaderBar, useAppZoom, WindowFrame } from '@pleiades/desktop';
 import { AppShell, Button, IconButton, Panel, ScrollArea, Sidebar, SidebarItem, SplitView, Toolbar, WorkspaceLayout } from '@pleiades/ui';
 import { Appearance } from './Appearance.js';
-import { ComponentSamples, EditorSample, PerformanceSample, RecordSample } from './Samples.js';
+import type { AppearanceGroup } from './Appearance.js';
+import { ComponentSamples, EditorSample, PerformanceSample, RecordSample, TypographySample } from './Samples.js';
 import { LayoutDemo } from './Layouts.js';
 
 const source = tauriThemeSource();
 const library = [
   { id: 'components', label: 'Components', icon: Blocks },
   { id: 'editor', label: 'Text & IME', icon: TextCursorInput },
+  { id: 'typography', label: 'Typography', icon: Type },
   { id: 'records', label: 'Virtualized list', icon: List },
   { id: 'diagnostics', label: 'Diagnostics', icon: CircleGauge },
 ] as const;
@@ -34,21 +36,54 @@ export type GalleryPreset = 'modern' | 'flush';
 
 export function Gallery() {
   const [overrides, setOverrides] = useState<ThemeOverrides>({});
-  const update = useCallback((value: ThemeOverrides) => setOverrides(current => {
-    if (!Object.keys(value).length) return {};
-    return {
+  const pendingTypography = useRef<TypographyOverrides | undefined>(undefined);
+  const frame = useRef<number | null>(null);
+  const cancelTypography = useCallback(() => {
+    if (frame.current !== null) cancelAnimationFrame(frame.current);
+    frame.current = null;
+    pendingTypography.current = undefined;
+  }, []);
+  useEffect(() => cancelTypography, [cancelTypography]);
+
+  const update = useCallback(({ typography, ...value }: ThemeOverrides) => {
+    if (typography) {
+      pendingTypography.current = mergeTypography(pendingTypography.current, typography);
+      if (frame.current === null) frame.current = requestAnimationFrame(() => {
+        const pending = pendingTypography.current;
+        frame.current = null;
+        pendingTypography.current = undefined;
+        setOverrides(current => ({ ...current, typography: mergeTypography(current.typography, pending) }));
+      });
+    }
+    if (Object.keys(value).length) setOverrides(current => ({
+      ...current,
       appearance: { ...current.appearance, ...value.appearance },
       window: { ...current.window, ...value.window },
       motion: { ...current.motion, ...value.motion },
-    };
-  }), []);
+    }));
+  }, []);
+
+  const reset = useCallback((group?: AppearanceGroup) => {
+    if (!group || group === 'typography') cancelTypography();
+    setOverrides(current => {
+      switch (group) {
+        case 'interface': return { ...current, appearance: undefined, window: undefined };
+        case 'motion': return { ...current, motion: undefined };
+        case 'typography': return { ...current, typography: undefined };
+        default: return {};
+      }
+    });
+  }, [cancelTypography]);
 
   return <ThemeProvider source={source} defaults={modernThemeDefaults} overrides={overrides}>
-    <Workspace setOverrides={update} />
+    <Workspace setOverrides={update} resetOverrides={reset} />
   </ThemeProvider>;
 }
 
-function Workspace({ setOverrides }: { setOverrides: (update: ThemeOverrides) => void }) {
+function Workspace({ setOverrides, resetOverrides }: {
+  setOverrides: (update: ThemeOverrides) => void;
+  resetOverrides: (group?: AppearanceGroup) => void;
+}) {
   const [page, setPage] = useState<Page>('components');
   const [preset, setPreset] = useState<GalleryPreset>('modern');
   const [navigation, setNavigation] = useState(() => !matchMedia('(max-width: 420px)').matches);
@@ -123,7 +158,14 @@ function Workspace({ setOverrides }: { setOverrides: (update: ThemeOverrides) =>
       <SplitView primary={nav} defaultSize={174} minSize={140} maxSize={280} label="Navigation width"
         secondaryMinSize={210} collapsed={!navigation || fullPreview} storageKey="pleiades.gallery.nav">
         <SplitView className="gallery-inspector-split" primary={<Appearance
-          setOverrides={setOverrides} preset={preset} setPreset={setPreset} />}
+          setOverrides={setOverrides} preset={preset} setPreset={setPreset} zoom={zoom.zoom} onZoom={zoom.setZoom}
+          onReset={group => {
+            resetOverrides(group);
+            if (!group || group === 'interface') {
+              setPreset('modern');
+              zoom.resetZoom();
+            }
+          }} />}
         defaultSize={224} minSize={184} maxSize={300} secondaryMinSize={170} primaryPlacement="end"
         label="Appearance width" collapsed={!inspector || fullPreview} storageKey="pleiades.gallery.appearance">
           <WorkspaceLayout>
@@ -133,7 +175,8 @@ function Workspace({ setOverrides }: { setOverrides: (update: ThemeOverrides) =>
                   <ScrollArea className="gallery-content" smooth={theme.motion.smoothScrolling} durationMs={theme.motion.durationMs}>
                     {page === 'components' ? <ComponentSamples />
                       : page === 'editor' ? <EditorSample />
-                        : page === 'records' ? <RecordSample />
+                        : page === 'typography' ? <TypographySample />
+                      : page === 'records' ? <RecordSample />
                           : <PerformanceSample />}
                   </ScrollArea>
                 </Panel>}

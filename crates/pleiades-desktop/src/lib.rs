@@ -1,5 +1,6 @@
 //! Desktop integration for Pleiades applications.
 
+mod fonts;
 mod lifecycle;
 #[cfg(target_os = "linux")]
 mod linux_ime;
@@ -61,6 +62,8 @@ impl Default for LinuxIme {
 #[derive(Default)]
 struct WindowData {
     tiled: bool,
+    maximized: Option<bool>,
+    fullscreen: Option<bool>,
     decoration_layout: Option<String>,
     lifecycle: lifecycle::Gate,
     placement: placement::Placement,
@@ -72,6 +75,7 @@ struct Desktop {
     options: Options,
     windows: Mutex<HashMap<String, SharedWindow>>,
     theme: theme::Store,
+    fonts: fonts::FontCache,
 }
 
 impl Desktop {
@@ -112,6 +116,8 @@ impl Desktop {
 #[serde(rename_all = "camelCase")]
 struct FrameState {
     tiled: bool,
+    maximized: Option<bool>,
+    fullscreen: Option<bool>,
     decoration_layout: Option<String>,
 }
 
@@ -119,6 +125,8 @@ impl WindowData {
     fn frame_state(&self) -> FrameState {
         FrameState {
             tiled: self.tiled,
+            maximized: self.maximized,
+            fullscreen: self.fullscreen,
             decoration_layout: self.decoration_layout.clone(),
         }
     }
@@ -132,6 +140,21 @@ fn frame_state<R: Runtime>(
     let window = desktop.webview(&webview)?;
     let state = window.lock().unwrap().frame_state();
     Ok(state)
+}
+
+#[tauri::command]
+async fn system_fonts<R: Runtime>(
+    desktop: State<'_, Desktop>,
+    webview: Webview<R>,
+    refresh: Option<bool>,
+) -> Result<Vec<fonts::SystemFont>, String> {
+    desktop.webview(&webview)?;
+    let cache = desktop.fonts.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        fonts::cached_list(&cache, refresh.unwrap_or(false))
+    })
+    .await
+    .map_err(|error| error.to_string())?
 }
 
 #[tauri::command]
@@ -190,6 +213,7 @@ pub fn with_options<R: Runtime>(options: Options) -> TauriPlugin<R> {
         .invoke_handler(tauri::generate_handler![
             frame_state,
             theme_snapshot,
+            system_fonts,
             close_ready,
             close_response
         ])
@@ -199,6 +223,7 @@ pub fn with_options<R: Runtime>(options: Options) -> TauriPlugin<R> {
                 options,
                 windows: Mutex::new(HashMap::new()),
                 theme: theme::Store::default(),
+                fonts: fonts::FontCache::default(),
             });
             if shared_theme {
                 theme::start(app);

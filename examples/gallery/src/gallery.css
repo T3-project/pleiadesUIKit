@@ -5,6 +5,7 @@ body {
   font-family: var(--p-font-family);
   font-size: var(--p-font-size);
   font-weight: var(--p-font-weight);
+  line-height: var(--p-line-height);
 }
 button, select, input, textarea { font: inherit; }
 :focus-visible { outline: 2px solid var(--p-focus); outline-offset: 2px; }
@@ -131,9 +132,6 @@ code, kbd { font-family: var(--p-monospace); }
   border: var(--p-border-width) solid var(--p-control-border);
   border-radius: var(--p-control-radius);
   background: var(--p-surface-raised);
-  font-size: var(--p-font-heading);
-  font-weight: var(--p-editor-font-weight);
-  line-height: 1.55;
   white-space: pre-wrap;
 }
 .demo-editor:focus-visible { outline-offset: -2px; }
@@ -184,17 +182,11 @@ code, kbd { font-family: var(--p-monospace); }
   padding: var(--p-panel-padding);
 }
 .document-text:focus-visible { outline-offset: -2px; }
-.note-pane .document-text { line-height: 1.65; }
 .source-editor {
   display: flex;
   flex: 1 1 0;
   min-width: 0;
   min-height: 0;
-}
-.source-editor, .source-editor .document-text {
-  font-family: var(--p-monospace);
-  font-size: var(--p-font-size);
-  line-height: 1.65;
 }
 .line-number-gutter {
   overflow: hidden;
@@ -217,3 +209,22 @@ code, kbd { font-family: var(--p-monospace); }
   .preview-toggle { padding-inline: var(--p-space-6); }
   .preview-toggle span { display: none; }
 }
+
+
+.settings-details > summary { cursor: pointer; color: var(--p-text); font-weight: var(--p-font-weight-strong); }
+.settings-details:not([open]) { display: block; }
+.typography-group {
+  display: grid;
+  gap: var(--p-space-6);
+  margin: 0;
+  min-inline-size: 0;
+  padding: var(--p-space-8);
+  border: var(--p-border-width) solid var(--p-border);
+  border-radius: var(--p-control-radius);
+}
+.typography-group > legend { color: var(--p-muted); font-weight: var(--p-font-weight-strong); }
+.font-family-field { display: grid; grid-template-columns: minmax(0, 1fr); }
+.font-status { color: var(--p-muted); font-size: var(--p-font-secondary); }
+.typography-preview pre { margin: 0; overflow: auto; }
+
+.static-indicator-samples { --p-spinner-play-state: paused; }

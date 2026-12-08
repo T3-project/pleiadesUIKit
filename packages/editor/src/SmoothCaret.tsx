@@ -189,6 +189,8 @@ export function SmoothCaret({ editableRef, scrollRef, enabled = true, adapter }:
     win.addEventListener('focus', focus, normal);
     win.addEventListener('resize', schedule, normal);
     win.addEventListener('pleiades:app-zoom', schedule, normal);
+    win.addEventListener('pleiades:typography', schedule, normal);
+    doc.fonts?.addEventListener('loadingdone', schedule, normal);
     reducedMotion.addEventListener('change', motion, normal);
     const resize = new ResizeObserver(schedule);
     resize.observe(scroller);

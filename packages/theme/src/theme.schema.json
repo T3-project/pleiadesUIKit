@@ -3,43 +3,209 @@
   "title": "Pleiades shared theme version 1",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schemaVersion"],
+  "required": [
+    "schemaVersion"
+  ],
   "properties": {
-    "schemaVersion": { "const": 1 },
+    "schemaVersion": {
+      "const": 1
+    },
     "appearance": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "palette": { "enum": ["default", "modern"] },
-        "mode": { "enum": ["light", "dark", "system"] },
-        "accent": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
-        "density": { "enum": ["compact", "comfortable"] },
-        "controlRadius": { "type": "integer", "minimum": 0, "maximum": 16 },
-        "panelRadius": { "type": "integer", "minimum": 0, "maximum": 24 },
-        "workspaceGap": { "type": "integer", "minimum": 4, "maximum": 8 },
-        "workspaceInset": { "type": "integer", "minimum": 0, "maximum": 16 },
-        "fontFamily": { "type": "string", "pattern": "^[\\p{L}\\p{N}][\\p{L}\\p{N} _-]{0,63}$" },
-        "fontSize": { "type": "integer", "minimum": 11, "maximum": 22 },
-        "fontWeight": { "type": "integer", "minimum": 350, "maximum": 700 }
+        "palette": {
+          "enum": [
+            "default",
+            "modern"
+          ]
+        },
+        "mode": {
+          "enum": [
+            "light",
+            "dark",
+            "system"
+          ]
+        },
+        "accent": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "density": {
+          "enum": [
+            "compact",
+            "comfortable"
+          ]
+        },
+        "controlRadius": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16
+        },
+        "panelRadius": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 24
+        },
+        "workspaceGap": {
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 8
+        },
+        "workspaceInset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16
+        },
+        "fontFamily": {
+          "type": "string",
+          "pattern": "^[\\p{L}\\p{N}][\\p{L}\\p{M}\\p{N} _.'()+&-]{0,95}$"
+        },
+        "fontSize": {
+          "type": "integer",
+          "minimum": 11,
+          "maximum": 22
+        },
+        "fontWeight": {
+          "type": "integer",
+          "minimum": 350,
+          "maximum": 700
+        }
       }
     },
     "window": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "radius": { "type": "integer", "minimum": 0, "maximum": 24 },
-        "controlPlacement": { "enum": ["system", "left", "right"] }
+        "radius": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 24
+        },
+        "controlPlacement": {
+          "enum": [
+            "system",
+            "left",
+            "right"
+          ]
+        },
+        "titlebarHeight": {
+          "type": "integer",
+          "minimum": 36,
+          "maximum": 72
+        }
       }
     },
     "motion": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "enabled": { "type": "boolean" },
-        "durationMs": { "type": "integer", "minimum": 0, "maximum": 500 },
-        "caretDurationMs": { "type": "integer", "minimum": 0, "maximum": 350 },
-        "smoothCaret": { "type": "boolean" },
-        "smoothScrolling": { "type": "boolean" }
+        "enabled": {
+          "type": "boolean"
+        },
+        "durationMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 500
+        },
+        "caretDurationMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 350
+        },
+        "smoothCaret": {
+          "type": "boolean"
+        },
+        "smoothScrolling": {
+          "type": "boolean"
+        },
+        "reducedMotion": {
+          "type": "boolean"
+        }
+      }
+    },
+    "typography": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ui": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "fontFamily": {
+              "type": "string",
+              "pattern": "^[\\p{L}\\p{N}][\\p{L}\\p{M}\\p{N} _.'()+&-]{0,95}$"
+            },
+            "fontSize": {
+              "type": "integer",
+              "minimum": 11,
+              "maximum": 22
+            },
+            "fontWeight": {
+              "type": "integer",
+              "minimum": 100,
+              "maximum": 900
+            },
+            "lineHeight": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 2.4
+            }
+          }
+        },
+        "editor": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "fontFamily": {
+              "type": "string",
+              "pattern": "^[\\p{L}\\p{N}][\\p{L}\\p{M}\\p{N} _.'()+&-]{0,95}$"
+            },
+            "fontSize": {
+              "type": "integer",
+              "minimum": 10,
+              "maximum": 48
+            },
+            "fontWeight": {
+              "type": "integer",
+              "minimum": 100,
+              "maximum": 900
+            },
+            "lineHeight": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 2.4
+            }
+          }
+        },
+        "code": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "fontFamily": {
+              "type": "string",
+              "pattern": "^[\\p{L}\\p{N}][\\p{L}\\p{M}\\p{N} _.'()+&-]{0,95}$"
+            },
+            "fontSize": {
+              "type": "integer",
+              "minimum": 10,
+              "maximum": 48
+            },
+            "fontWeight": {
+              "type": "integer",
+              "minimum": 100,
+              "maximum": 900
+            },
+            "lineHeight": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 2.4
+            },
+            "ligatures": {
+              "type": "boolean"
+            }
+          }
+        }
       }
     }
   }

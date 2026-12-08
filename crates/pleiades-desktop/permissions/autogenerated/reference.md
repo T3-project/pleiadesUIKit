@@ -88,6 +88,32 @@ Denies the frame_state command without any pre-configured scope.
 <tr>
 <td>
 
+`pleiades-desktop:allow-system-fonts`
+
+</td>
+<td>
+
+Enables the system_fonts command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`pleiades-desktop:deny-system-fonts`
+
+</td>
+<td>
+
+Denies the system_fonts command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
 `pleiades-desktop:allow-theme-snapshot`
 
 </td>

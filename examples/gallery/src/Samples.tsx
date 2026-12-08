@@ -14,7 +14,7 @@ export function ComponentSamples() {
   const [action, setAction] = useState('');
   const [progress, setProgress] = useState(64);
 
-  return <div className="sample-list">
+  return <div className="sample-list static-indicator-samples">
     <section className="sample-section">
       <h2>Buttons</h2>
       <div className="sample-row">
@@ -86,7 +86,7 @@ export function EditorSample() {
     <div className="section-heading"><h2>Composition area</h2><Badge>{phase}</Badge></div>
     <div className="editor-scroll" ref={scrollRef}>
       <div role="textbox" aria-label="Composition area" aria-multiline contentEditable suppressContentEditableWarning
-        ref={editableRef} className="demo-editor" spellCheck={false}
+        ref={editableRef} className="demo-editor p-editor-typography" spellCheck={false}
         onCompositionStart={() => { composing.current = true; setPhase('Composing'); }}
         onCompositionEnd={() => { composing.current = false; setPhase('Committed'); }}>
         Pleiades — Tiếng Việt
@@ -99,6 +99,7 @@ export function EditorSample() {
 const records = Array.from({ length: 50_000 }, (_, index) => ({ id: index + 1, name: `Workspace record ${(index + 1).toString().padStart(5, '0')}` }));
 
 export function RecordSample() {
+  const { theme: { typography: { ui } } } = useTheme();
   const [query, setQuery] = useState('');
   const visible = query ? records.filter(record => record.name.toLowerCase().includes(query.toLowerCase())) : records;
   return <section className="records-sample">
@@ -106,7 +107,7 @@ export function RecordSample() {
       <SearchField value={query} onChange={event => setQuery(event.target.value)} label="Filter records" placeholder="Filter records" />
       <Badge>{visible.length.toLocaleString()} rows</Badge>
     </div>
-    <VirtualizedList items={visible} rowHeight={32} className="record-list" aria-label="Workspace records"
+    <VirtualizedList items={visible} rowHeight={Math.max(32, Math.ceil(ui.fontSize * ui.lineHeight + 8))} className="record-list" aria-label="Workspace records"
       renderItem={record => <div className="record"><FileText size={14} aria-hidden /><span>{record.name}</span><code>{record.id}</code></div>} />
     {!visible.length && <p className="empty-pane" role="status">No matching records</p>}
   </section>;
@@ -138,4 +139,26 @@ export function PerformanceSample() {
       <dt>Viewport</dt><dd>{innerWidth} × {innerHeight} CSS px</dd>
     </dl>
   </section>;
+}
+
+
+export function TypographySample() {
+  return <div className="sample-list typography-preview">
+    <section className="sample-section">
+      <h2>Interface</h2>
+      <p>Tiếng Việt · Trường ĐH ở Huế giữ gìn ký ức qua những trang viết.</p>
+      <p>English · The quick brown fox jumps over the lazy dog.</p>
+      <p>0123456789 · € ₫ ± × → ≠ ∑</p>
+      <p><span>Regular</span> · <strong>Bold</strong> · <em>Italic</em></p>
+    </section>
+    <section className="sample-section">
+      <h2>Editor</h2>
+      <p className="p-editor-typography">Buổi sáng, phố thức dậy cùng tiếng rao và mùi cà phê.</p>
+    </section>
+    <section className="sample-section">
+      <h2>Code</h2>
+      <pre className="p-code-typography">{`const ready = (value: number) => value >= 10 && value !== 42;
+const greeting = 'Chào thế giới!';`}</pre>
+    </section>
+  </div>;
 }

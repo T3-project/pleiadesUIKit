@@ -13,6 +13,8 @@ type ResizeDirection = Parameters<AppWindow['startResizeDragging']>[0];
 
 interface FrameState {
   tiled: boolean;
+  maximized?: boolean | null;
+  fullscreen?: boolean | null;
   decorationLayout?: string | null;
 }
 
@@ -164,20 +166,34 @@ function useNativeWindowState(appWindow: AppWindow | null, report: (message: str
     let frameRevision = 0;
     let focusRevision = 0;
     let queryFailed = false;
+    let nativeMode = false;
+    let fallbackStarted = false;
     const listeners: (() => void)[] = [];
     const retain = (unlisten: () => void) => {
       if (disposed) unlisten();
       else listeners.push(unlisten);
     };
-    const updateFrame = ({ tiled, decorationLayout }: FrameState) => {
-      setState(previous => previous.tiled === tiled && previous.decorationLayout === decorationLayout
-        ? previous : { ...previous, tiled, decorationLayout });
+    const updateFrame = ({ tiled, decorationLayout, maximized, fullscreen }: FrameState) => {
+      const hasMode = typeof maximized === 'boolean' && typeof fullscreen === 'boolean';
+      if (hasMode && !nativeMode) {
+        nativeMode = true;
+        stateRequest++;
+        if (pendingFrame !== null) cancelAnimationFrame(pendingFrame);
+        pendingFrame = null;
+      }
+      setState(previous => {
+        const nextMaximized = maximized ?? previous.maximized;
+        const nextFullscreen = fullscreen ?? previous.fullscreen;
+        return previous.tiled === tiled && previous.decorationLayout === decorationLayout
+          && previous.maximized === nextMaximized && previous.fullscreen === nextFullscreen
+          ? previous : { ...previous, tiled, decorationLayout, maximized: nextMaximized, fullscreen: nextFullscreen };
+      });
     };
     const updateFocus = (focused: boolean) => {
       setState(previous => previous.focused === focused ? previous : { ...previous, focused });
     };
     const refresh = () => {
-      if (disposed || pendingFrame !== null) return;
+      if (disposed || nativeMode || pendingFrame !== null) return;
       const request = ++stateRequest;
       pendingFrame = requestAnimationFrame(() => {
         pendingFrame = null;
@@ -193,10 +209,14 @@ function useNativeWindowState(appWindow: AppWindow | null, report: (message: str
       });
     };
     refreshRef.current = refresh;
-    refresh();
-    void appWindow.onResized(refresh).then(retain).then(refresh).catch(error => {
-      if (!disposed) report(`Could not subscribe to window resize: ${String(error)}`);
-    });
+    const startFallback = () => {
+      if (disposed || nativeMode || fallbackStarted) return;
+      fallbackStarted = true;
+      refresh();
+      void appWindow.onResized(refresh).then(retain).then(refresh).catch(error => {
+        if (!disposed) report(`Could not subscribe to window resize: ${String(error)}`);
+      });
+    };
     void appWindow.onFocusChanged(({ payload }) => {
       if (disposed) return;
       focusRevision++;
@@ -214,7 +234,7 @@ function useNativeWindowState(appWindow: AppWindow | null, report: (message: str
       if (disposed) return;
       frameRevision++;
       updateFrame(payload);
-      refresh();
+      if (fallbackStarted) refresh();
     }).then(async unlisten => {
       retain(unlisten);
       if (disposed) return;
@@ -222,8 +242,10 @@ function useNativeWindowState(appWindow: AppWindow | null, report: (message: str
       const initialRevision = frameRevision;
       const snapshot = await invoke<FrameState>('plugin:pleiades-desktop|frame_state');
       if (!disposed && initialRevision === frameRevision) updateFrame(snapshot);
+      startFallback();
     }).catch(error => {
       if (!disposed) report(`Could not subscribe to window frame state: ${String(error)}`);
+      startFallback();
     });
     return () => {
       disposed = true;

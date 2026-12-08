@@ -4,6 +4,27 @@ import { modernThemeDefaults, parseTheme, resolveTheme, subscribeTheme } from '@
 import type { ThemeSnapshot, ThemeState } from '@pleiades/theme';
 
 describe('design tokens and theme settings', () => {
+  it('resolves UI, editor and code independently and keeps legacy UI settings valid', () => {
+    const saved = parseTheme(JSON.stringify({
+      schemaVersion: 1,
+      appearance: { fontSize: 16, fontFamily: 'Adwaita Sans' },
+      window: { titlebarHeight: 42 },
+      typography: { ui: { lineHeight: 1.5 }, editor: { fontFamily: 'Élégant Sans', fontSize: 20 }, code: { ligatures: true } },
+    }));
+    const theme = resolveTheme(saved, { typography: { ui: { fontSize: 17 }, editor: { fontWeight: 600 } } });
+    expect(theme.typography.ui).toEqual({ fontSize: 17, fontFamily: 'Adwaita Sans', fontWeight: 400, lineHeight: 1.5 });
+    expect(theme.typography.editor).toMatchObject({ fontSize: 20, fontFamily: 'Élégant Sans', fontWeight: 600 });
+    expect(theme.typography.code.fontSize).toBe(14);
+    expect(theme.css['--p-code-font-ligatures']).toBe('normal');
+    expect(theme.css['--p-header-height']).toBe('42px');
+    expect(theme.css['--p-editor-font-family']).toContain('"Élégant Sans",');
+  });
+
+  it('keeps reduced motion enabled by the platform even when the app enables motion', () => {
+    const theme = resolveTheme(undefined, { motion: { enabled: true, reducedMotion: false } }, { dark: false, reducedMotion: true });
+    expect(theme.motion).toMatchObject({ enabled: false, reducedMotion: true });
+  });
+
   it.each(['default', 'modern'] as const)('provides AA contrast with the %s palette', palette => {
     for (const mode of ['light', 'dark'] as const) {
       const colors = (palette === 'modern' ? tokens.modernColors : tokens.colors)[mode];
@@ -53,6 +74,10 @@ describe('design tokens and theme settings', () => {
 
   it.each([
     '{"schemaVersion":2}',
+    '{"schemaVersion":1,"window":{"titlebarHeight":24}}',
+    '{"schemaVersion":1,"typography":{"code":{"fontFamily":"name; color:red"}}}',
+    '{"schemaVersion":1,"typography":{"ui":{"lineHeight":3}}}',
+    '{"schemaVersion":1,"typography":{"editor":{"fontSize":14.2}}}',
     '{"schemaVersion":1,"appearance":{"palette":"custom"}}',
     '{"schemaVersion":1,"appearance":{"workspaceGap":9}}',
     '{"schemaVersion":1,"appearance":{"workspaceInset":-1}}',

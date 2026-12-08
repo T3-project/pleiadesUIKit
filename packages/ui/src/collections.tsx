@@ -111,6 +111,16 @@ export function VirtualizedList<Item>({
   const [height, setHeight] = useState(0);
   const [focusedIndex, setFocusedIndex] = useState<number | null>(null);
   const row = Number.isFinite(rowHeight) ? Math.max(1, rowHeight) : 1;
+  const previousRow = useRef(row);
+
+  useLayoutEffect(() => {
+    const element = scroller.current;
+    if (element && previousRow.current !== row) {
+      element.scrollTop = top * row / previousRow.current;
+      setTop(element.scrollTop);
+    }
+    previousRow.current = row;
+  }, [row, top]);
 
   useLayoutEffect(() => {
     const element = scroller.current;

@@ -1,5 +1,9 @@
 * { box-sizing: border-box; }
 html, body, #root { width: 100%; height: 100%; margin: 0; overflow: hidden; }
-body { color: var(--p-text); font: var(--p-font-weight) var(--p-font-size) var(--p-font-family); }
+body { color: var(--p-text); font: var(--p-font-weight) var(--p-font-size) / var(--p-line-height) var(--p-font-family); }
 .draft-body { display: flex; padding: var(--p-panel-padding); }
 .draft-body textarea { flex: 1; min-width: 0; min-height: 0; resize: none; }
+.draft-body textarea {
+  font: var(--p-editor-font-weight) var(--p-editor-font-size) /
+    var(--p-editor-line-height) var(--p-editor-font-family);
+}

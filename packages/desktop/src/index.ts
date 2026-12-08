@@ -6,3 +6,5 @@ export { APP_ZOOM_LEVELS, normalizeZoom, stepZoom } from './zoom.js';
 export { useAppZoom } from './use-app-zoom.js';
 export type { AppZoomOptions } from './use-app-zoom.js';
 export type { ControlPlacement } from './decoration-layout.js';
+export { getSystemFonts } from './system-fonts.js';
+export type { SystemFont } from './system-fonts.js';

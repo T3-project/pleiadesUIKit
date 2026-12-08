@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Giảm chiều cao mặc định của title bar và header tích hợp xuống 37 px. Gallery và theme dùng chung có thể chỉnh chiều cao.
+- Tách typography giao diện, tài liệu và code. Gallery có xem trước cục bộ, dò font bằng Fontconfig, điều chỉnh ligature và tùy chọn giảm chuyển động. Theme v1 tiếp tục đọc cấu hình font cũ.
+- Đo lại caret và hàng ảo hóa khi typography thay đổi. Trên GTK, đồng bộ trạng thái tile, maximize và fullscreen theo thay đổi để giảm sự kiện và truy vấn IPC.
+
 - Thêm preset Modern và Flush, theme xám Modern sáng/tối, khoảng cách panel có thể cập nhật qua shared theme.
 - Gallery dùng SDK desktop shell và Full Workspace Preview cho Notes, IDE, Canvas và Mail.
 
