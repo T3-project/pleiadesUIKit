@@ -151,19 +151,20 @@ test('window chrome responds to native state and sends scoped window commands', 
   const leftButtons = titlebar.locator(':scope > .p-window-controls:first-child');
   await expect(leftButtons).toHaveCSS('gap', '16px');
   await expect(leftButtons).toHaveCSS('margin-right', '8px');
-  const brand = page.locator('.gallery-brand');
-  const heading = page.getByRole('heading', { name: 'Components', exact: true });
+  const title = titlebar.getByRole('heading', { name: 'Components', exact: true });
+  const icon = close.locator('.p-window-icon');
+  const heading = page.getByRole('heading', { name: 'Buttons', exact: true });
   const styleColor = (node: Element) => getComputedStyle(node).color;
-  const activeText = await brand.evaluate(styleColor);
-  const activeIcon = await brand.locator('svg').evaluate(styleColor);
+  const activeText = await title.evaluate(styleColor);
+  const activeIcon = await icon.evaluate(styleColor);
   const contentText = await heading.evaluate(styleColor);
   const initialBounds = await close.boundingBox();
 
   await expect.poll(() => page.evaluate(() => window.pleiadesWindowMock.focusSnapshotPending)).toBe(true);
   await page.evaluate(() => window.pleiadesWindowMock.changeFocus(false));
   await expect(frame).toHaveAttribute('data-window-focused', 'false');
-  await expect(brand).not.toHaveCSS('color', activeText);
-  await expect(brand.locator('svg')).not.toHaveCSS('color', activeIcon);
+  await expect(title).not.toHaveCSS('color', activeText);
+  await expect(icon).not.toHaveCSS('color', activeIcon);
   await expect(heading).toHaveCSS('color', contentText);
   expect(await close.boundingBox()).toEqual(initialBounds);
 
@@ -172,8 +173,8 @@ test('window chrome responds to native state and sends scoped window commands', 
   await expect(frame).toHaveAttribute('data-window-focused', 'false');
   await page.evaluate(() => window.pleiadesWindowMock.changeFocus(true));
   await expect(frame).toHaveAttribute('data-window-focused', 'true');
-  await expect(brand).toHaveCSS('color', activeText);
-  await expect(brand.locator('svg')).toHaveCSS('color', activeIcon);
+  await expect(title).toHaveCSS('color', activeText);
+  await expect(icon).toHaveCSS('color', activeIcon);
   await expect(page.getByRole('button', { name: 'Maximize window', exact: true })).toHaveCount(0);
   await page.getByRole('combobox', { name: 'Window controls' }).selectOption('right');
   await expect(titlebar.locator(':scope > .p-window-controls:last-child .p-window-control')).toHaveCount(2);

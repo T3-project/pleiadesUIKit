@@ -2,10 +2,10 @@
 
 import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ThemeProvider, useTheme } from '@pleiades/theme';
+import { modernThemeDefaults, ThemeProvider, useTheme } from '@pleiades/theme';
 import { tauriThemeSource } from '@pleiades/theme/tauri';
 import { HeaderBar, useAppZoom, useBeforeClose, WindowFrame } from '@pleiades/desktop';
-import { AppShell, Button, TextArea } from '@pleiades/ui';
+import { AppShell, Button, Panel, TextArea, Toolbar } from '@pleiades/ui';
 import '@pleiades/theme/styles.css';
 import '@pleiades/ui/styles.css';
 import '@pleiades/desktop/styles.css';
@@ -19,7 +19,7 @@ function App() {
   const [error, setError] = useState('');
   const zoom = useAppZoom({ storageKey: 'pleiades.starter.zoom', onError: setError });
   return <WindowFrame onError={setError}>
-    <AppShell header={<HeaderBar controlPlacement={theme.window.controlPlacement}
+    <AppShell preset="modern" header={<HeaderBar controlPlacement={theme.window.controlPlacement}
       trailing={<Button variant="ghost" onClick={zoom.resetZoom} aria-label="Reset zoom">{Math.round(zoom.zoom * 100)}%</Button>}>
       Workspace
     </HeaderBar>}>
@@ -46,11 +46,13 @@ function Document() {
     }
   };
   useBeforeClose(save);
-  return <main>
-    <label htmlFor="draft">Draft</label>
+  return <Panel aria-label="Document" header={<label htmlFor="draft">Draft</label>}
+    toolbar={<Toolbar aria-label="Document actions">
+      <Button variant="primary" onClick={save}>Save</Button>
+      <output>{status}</output>
+    </Toolbar>} bodyClassName="draft-body">
     <TextArea id="draft" value={text} onChange={event => { setText(event.target.value); setStatus('Unsaved changes'); }} />
-    <div><Button variant="primary" onClick={save}>Save</Button> <output>{status}</output></div>
-  </main>;
+  </Panel>;
 }
 
-createRoot(document.getElementById('root')!).render(<StrictMode><ThemeProvider source={source}><App /></ThemeProvider></StrictMode>);
+createRoot(document.getElementById('root')!).render(<StrictMode><ThemeProvider source={source} defaults={modernThemeDefaults}><App /></ThemeProvider></StrictMode>);

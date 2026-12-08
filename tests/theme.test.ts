@@ -1,24 +1,43 @@
 import { describe, expect, it } from 'vitest';
 import { contrastRatio, tokens } from '@pleiades/design';
-import { parseTheme, resolveTheme, subscribeTheme } from '@pleiades/theme';
+import { modernThemeDefaults, parseTheme, resolveTheme, subscribeTheme } from '@pleiades/theme';
 import type { ThemeSnapshot, ThemeState } from '@pleiades/theme';
 
 describe('design tokens and theme settings', () => {
-  it('provides AA contrast for default text and custom accent controls', () => {
+  it.each(['default', 'modern'] as const)('provides AA contrast with the %s palette', palette => {
     for (const mode of ['light', 'dark'] as const) {
-      const palette = tokens.colors[mode];
-      for (const background of [palette.bg, palette.surface, palette.surfaceRaised]) {
-        expect(contrastRatio(palette.text, background)).toBeGreaterThanOrEqual(4.5);
-        expect(contrastRatio(palette.muted, background)).toBeGreaterThanOrEqual(4.5);
+      const colors = (palette === 'modern' ? tokens.modernColors : tokens.colors)[mode];
+      for (const background of [colors.bg, colors.surface, colors.surfaceRaised]) {
+        expect(contrastRatio(colors.text, background)).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(colors.muted, background)).toBeGreaterThanOrEqual(4.5);
       }
-      for (const accent of [palette.surface, '#000000', '#ffffff', '#d9b653']) {
-        const theme = resolveTheme(undefined, { appearance: { mode, accent } });
+      for (const accent of [colors.surface, '#000000', '#ffffff', '#d9b653']) {
+        const theme = resolveTheme(undefined, { appearance: { mode, palette, accent } });
         const { css } = theme;
         expect(css['--p-accent']).toBe(accent);
         expect(contrastRatio(css['--p-on-accent'], css['--p-accent-ui'])).toBeGreaterThanOrEqual(4.5);
-        expect(contrastRatio(css['--p-focus'], palette.surface)).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(css['--p-focus'], colors.surface)).toBeGreaterThanOrEqual(4.5);
       }
     }
+  });
+
+  it('layers Modern defaults beneath shared settings and per-app overrides', () => {
+    const preferences = { dark: true, reducedMotion: false };
+    const modern = resolveTheme(undefined, undefined, preferences, modernThemeDefaults);
+    expect(modern.appearance.palette).toBe('modern');
+    expect(modern.appearance.density).toBe('compact');
+    expect(modern.appearance.accent).toBe(tokens.modernColors.dark.accent);
+    expect(modern.css['--p-font-family']).toBe(tokens.typography.modernFontFamily);
+
+    const shared = parseTheme('{"schemaVersion":1,"appearance":{"palette":"default","workspaceGap":8,"workspaceInset":0}}');
+    const applied = resolveTheme(shared, undefined, preferences, modernThemeDefaults);
+    expect(applied.appearance.palette).toBe('default');
+    expect(applied.css['--p-workspace-gap']).toBe('8px');
+    expect(applied.css['--p-workspace-inset']).toBe('0px');
+
+    const overridden = resolveTheme(shared, { appearance: { palette: 'modern', workspaceGap: 4 } }, preferences, modernThemeDefaults);
+    expect(overridden.appearance.palette).toBe('modern');
+    expect(overridden.css['--p-workspace-gap']).toBe('4px');
   });
 
   it('migrates v0 appearance, preserves zero and honors explicit app overrides and reduced motion', () => {
@@ -34,6 +53,9 @@ describe('design tokens and theme settings', () => {
 
   it.each([
     '{"schemaVersion":2}',
+    '{"schemaVersion":1,"appearance":{"palette":"custom"}}',
+    '{"schemaVersion":1,"appearance":{"workspaceGap":9}}',
+    '{"schemaVersion":1,"appearance":{"workspaceInset":-1}}',
     '{"schemaVersion":1,"appearance":{"accent":"url(https://example.org)"}}',
     '{"schemaVersion":1,"appearance":{"fontFamily":"x; color:red"}}',
     '{"schemaVersion":1,"appearance":{"controlRadius":-1}}',

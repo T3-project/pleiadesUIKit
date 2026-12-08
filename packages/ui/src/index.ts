@@ -13,6 +13,7 @@ export {
 } from './collections.js';
 export {
   ActivityBar, AppShell, NavigationSidebar, Panel, PanelGroup, Sidebar, SidebarItem, SplitView,
-  StatusBar, Toolbar, WorkspaceLayout, type SplitViewProps,
+  StatusBar, Toolbar, WorkspaceLayout,
+  type AppShellProps, type LayoutPreset, type PanelGroupProps, type PanelProps, type SplitViewProps, type WorkspaceLayoutProps,
 } from './layout.js';
 export { installSmoothScroll } from './smooth-scroll.js';

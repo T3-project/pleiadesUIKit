@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Thêm preset Modern và Flush, theme xám Modern sáng/tối, khoảng cách panel có thể cập nhật qua shared theme.
+- Gallery dùng SDK desktop shell và Full Workspace Preview cho Notes, IDE, Canvas và Mail.
+
 - Căn giữa glyph và tách nhóm nút tròn khỏi nội dung title bar.
 - Làm dịu chữ và biểu tượng title bar khi cửa sổ mất focus.
 

@@ -2,6 +2,7 @@ export { tokens } from './generated.js';
 
 export type ColorScheme = 'light' | 'dark';
 export type ColorMode = ColorScheme | 'system';
+export type ThemePalette = 'default' | 'modern';
 export type Density = 'compact' | 'comfortable';
 
 function linearChannel(channel: number) {

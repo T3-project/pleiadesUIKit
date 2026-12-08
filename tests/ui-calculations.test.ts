@@ -9,6 +9,12 @@ describe('split layout', () => {
     expect(fitSplitSize({ available: 900, ...sizes })).toEqual({ size: 240, min: 120, max: 440 });
   });
 
+  it('reserves exactly the measured gutter for modern and flush layouts', () => {
+    expect(fitSplitSize({ available: 370, handleSize: 6, ...sizes }).size).toBe(164);
+    expect(fitSplitSize({ available: 370, handleSize: 1, ...sizes }).size).toBe(169);
+    expect(fitSplitSize({ available: 370, handleSize: 6.5, ...sizes })).toEqual({ size: 163, min: 120, max: 163 });
+  });
+
   it('makes space for the secondary panel without overwriting the preferred size', () => {
     expect(fitSplitSize({ available: 370, ...sizes })).toEqual({ size: 162, min: 120, max: 162 });
     expect(fitSplitSize({ available: 280, ...sizes })).toEqual({ size: 72, min: 72, max: 72 });

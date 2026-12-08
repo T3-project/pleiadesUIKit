@@ -6,6 +6,7 @@
     "$schema",
     "schemaVersion",
     "colors",
+    "modernColors",
     "spacing",
     "geometry",
     "typography",
@@ -21,160 +22,7 @@
       "const": 1
     },
     "colors": {
-      "type": "object",
-      "required": [
-        "light",
-        "dark"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "light": {
-          "type": "object",
-          "required": [
-            "bg",
-            "surface",
-            "surfaceRaised",
-            "text",
-            "muted",
-            "border",
-            "controlBorder",
-            "accent",
-            "onAccent",
-            "focus",
-            "danger",
-            "hover",
-            "pressed"
-          ],
-          "additionalProperties": false,
-          "properties": {
-            "bg": {
-              "type": "string",
-              "pattern": "^#[0-9a-fA-F]{6}$"
-            },
-            "surface": {
-              "type": "string",
-              "pattern": "^#[0-9a-fA-F]{6}$"
-            },
-            "surfaceRaised": {
-              "type": "string",
-              "pattern": "^#[0-9a-fA-F]{6}$"
-            },
-            "text": {
-              "type": "string",
-              "pattern": "^#[0-9a-fA-F]{6}$"
-            },
-            "muted": {
-              "type": "string",
-              "pattern": "^#[0-9a-fA-F]{6}$"
-            },
-            "border": {
-              "type": "string",
-              "pattern": "^#[0-9a-fA-F]{6}$"
-            },
-            "controlBorder": {
-              "type": "string",
-              "pattern": "^#[0-9a-fA-F]{6}$"
-            },
-            "accent": {
-              "type": "string",
-              "pattern": "^#[0-9a-fA-F]{6}$"
-            },
-            "onAccent": {
-              "type": "string",
-              "pattern": "^#[0-9a-fA-F]{6}$"
-            },
-            "focus": {
-              "type": "string",
-              "pattern": "^#[0-9a-fA-F]{6}$"
-            },
-            "danger": {
-              "type": "string",
-              "pattern": "^#[0-9a-fA-F]{6}$"
-            },
-            "hover": {
-              "type": "string",
-              "pattern": "^#[0-9a-fA-F]{6}$"
-            },
-            "pressed": {
-              "type": "string",
-              "pattern": "^#[0-9a-fA-F]{6}$"
-            }
-          }
-        },
-        "dark": {
-          "type": "object",
-          "required": [
-            "bg",
-            "surface",
-            "surfaceRaised",
-            "text",
-            "muted",
-            "border",
-            "controlBorder",
-            "accent",
-            "onAccent",
-            "focus",
-            "danger",
-            "hover",
-            "pressed"
-          ],
-          "additionalProperties": false,
-          "properties": {
-            "bg": {
-              "type": "string",
-              "pattern": "^#[0-9a-fA-F]{6}$"
-            },
-            "surface": {
-              "type": "string",
-              "pattern": "^#[0-9a-fA-F]{6}$"
-            },
-            "surfaceRaised": {
-              "type": "string",
-              "pattern": "^#[0-9a-fA-F]{6}$"
-            },
-            "text": {
-              "type": "string",
-              "pattern": "^#[0-9a-fA-F]{6}$"
-            },
-            "muted": {
-              "type": "string",
-              "pattern": "^#[0-9a-fA-F]{6}$"
-            },
-            "border": {
-              "type": "string",
-              "pattern": "^#[0-9a-fA-F]{6}$"
-            },
-            "controlBorder": {
-              "type": "string",
-              "pattern": "^#[0-9a-fA-F]{6}$"
-            },
-            "accent": {
-              "type": "string",
-              "pattern": "^#[0-9a-fA-F]{6}$"
-            },
-            "onAccent": {
-              "type": "string",
-              "pattern": "^#[0-9a-fA-F]{6}$"
-            },
-            "focus": {
-              "type": "string",
-              "pattern": "^#[0-9a-fA-F]{6}$"
-            },
-            "danger": {
-              "type": "string",
-              "pattern": "^#[0-9a-fA-F]{6}$"
-            },
-            "hover": {
-              "type": "string",
-              "pattern": "^#[0-9a-fA-F]{6}$"
-            },
-            "pressed": {
-              "type": "string",
-              "pattern": "^#[0-9a-fA-F]{6}$"
-            }
-          }
-        }
-      }
+      "$ref": "#/$defs/colorModes"
     },
     "spacing": {
       "type": "array",
@@ -193,7 +41,11 @@
         "panelRadius",
         "borderWidth",
         "headerHeight",
-        "windowControlSize"
+        "windowControlSize",
+        "workspaceGap",
+        "workspaceInset",
+        "panelPadding",
+        "panelToolbarHeight"
       ],
       "additionalProperties": false,
       "properties": {
@@ -220,6 +72,22 @@
         "headerHeight": {
           "type": "integer",
           "minimum": 0
+        },
+        "workspaceGap": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "workspaceInset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "panelPadding": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "panelToolbarHeight": {
+          "type": "integer",
+          "minimum": 0
         }
       }
     },
@@ -231,7 +99,10 @@
         "fontSize",
         "fontSecondary",
         "fontWeight",
-        "editorFontWeight"
+        "editorFontWeight",
+        "fontHeading",
+        "fontWeightStrong",
+        "modernFontFamily"
       ],
       "additionalProperties": false,
       "properties": {
@@ -256,6 +127,17 @@
         "editorFontWeight": {
           "type": "integer",
           "minimum": 0
+        },
+        "fontHeading": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fontWeightStrong": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "modernFontFamily": {
+          "type": "string"
         }
       }
     },
@@ -310,6 +192,100 @@
         "caretDurationMs": {
           "type": "integer",
           "minimum": 0
+        }
+      }
+    },
+    "modernColors": {
+      "$ref": "#/$defs/colorModes"
+    }
+  },
+  "$defs": {
+    "colorModes": {
+      "type": "object",
+      "required": [
+        "light",
+        "dark"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "light": {
+          "$ref": "#/$defs/palette"
+        },
+        "dark": {
+          "$ref": "#/$defs/palette"
+        }
+      }
+    },
+    "palette": {
+      "type": "object",
+      "required": [
+        "bg",
+        "surface",
+        "surfaceRaised",
+        "text",
+        "muted",
+        "border",
+        "controlBorder",
+        "accent",
+        "onAccent",
+        "focus",
+        "danger",
+        "hover",
+        "pressed"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "bg": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "surface": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "surfaceRaised": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "text": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "muted": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "border": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "controlBorder": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "accent": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "onAccent": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "focus": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "danger": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "hover": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "pressed": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
         }
       }
     }

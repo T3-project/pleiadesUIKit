@@ -55,11 +55,11 @@ test('modal dialog focus stays inside until dismissed and popup Escape restores 
 
 test('split resize works with keyboard and pointer at application zoom, persists, and resets', async ({ page }) => {
   const handle = page.getByRole('separator', { name: 'Navigation width' });
-  await expect(handle).toHaveAttribute('aria-valuenow', '206');
+  await expect(handle).toHaveAttribute('aria-valuenow', '174');
   await handle.press('ArrowRight');
-  await expect(handle).toHaveAttribute('aria-valuenow', '216');
+  await expect(handle).toHaveAttribute('aria-valuenow', '184');
   await page.reload();
-  await expect(handle).toHaveAttribute('aria-valuenow', '216');
+  await expect(handle).toHaveAttribute('aria-valuenow', '184');
 
   await page.getByRole('button', { name: 'Zoom in', exact: true }).click();
   const rect = await handle.boundingBox();
@@ -68,9 +68,9 @@ test('split resize works with keyboard and pointer at application zoom, persists
   await page.mouse.down();
   await page.mouse.move(rect.x + rect.width / 2 + 45, rect.y + rect.height / 2, { steps: 6 });
   await page.mouse.up();
-  await expect(handle).toHaveAttribute('aria-valuenow', '257');
+  await expect(handle).toHaveAttribute('aria-valuenow', '225');
   await handle.dblclick();
-  await expect(handle).toHaveAttribute('aria-valuenow', '206');
+  await expect(handle).toHaveAttribute('aria-valuenow', '174');
 });
 
 test('virtualized list exposes logical positions while bounding the live DOM', async ({ page }) => {
@@ -91,7 +91,7 @@ test('virtualized list exposes logical positions while bounding the live DOM', a
 });
 
 test('coarse wheel uses the scroll animation while precise and reduced-motion input stays native', async ({ page }) => {
-  await page.setViewportSize({ width: 1024, height: 570 });
+  await page.setViewportSize({ width: 1024, height: 440 });
   const scroller = page.locator('.gallery-content');
   const wheel = (deltaY: number) => scroller.evaluate((element, delta) => {
     const event = new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY: delta });

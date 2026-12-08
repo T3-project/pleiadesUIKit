@@ -43,3 +43,19 @@ Vitest 22 đạt, Playwright 11 đạt và Rust 8 đạt. Trên Gallery đã đ�
 WebKitGTK xác nhận header 46 px và nút tròn. Thay đổi GNOME button layout
 qua keyfile cấu hình tạm làm nút chuyển bên và đổi số lượng ngay khi Gallery
 đang mở.
+
+## Pleiades Modern
+
+28 Vitest, 13 Playwright Chromium và 8 Rust test đạt. Playwright kiểm tra bảng
+màu sáng/tối, khe 4–8 px, kéo panel Modern và Flush, zoom 110%, thu gọn
+panel, preedit qua CDP, caret và wheel scrolling. Bốn preview mở hết vùng
+làm việc với số panel tương ứng và giữ nội dung Notes khi ra vào preview.
+
+Smoke test chạy Gallery và Starter cài từ tarball trên Wayland. Cả hai nhận
+được bảng màu, kích thước khe và bán kính từ cùng file theme. Test native
+cũng xác minh CSD, zoom, maximize, lifecycle đóng và đổi focus giữa hai
+cửa sổ. Khi focus đổi, kích thước khung và màu chữ vùng nội dung giữ
+nguyên. Phép kiểm tra preedit trong lượt này chạy trong Chromium. Nhập liệu
+thủ công bằng Fcitx5-Unikey trên Wayland còn chờ nghiệm thu.
+
+Xem [ảnh native trước/sau và các workspace](MODERN_UI.md#đánh-giá-trực-quan).

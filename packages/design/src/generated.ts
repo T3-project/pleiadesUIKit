@@ -33,6 +33,38 @@ export const tokens = {
       "pressed": "#394764"
     }
   },
+  "modernColors": {
+    "light": {
+      "bg": "#efeff1",
+      "surface": "#fafafb",
+      "surfaceRaised": "#ffffff",
+      "text": "#252527",
+      "muted": "#57575e",
+      "border": "#d8d8dc",
+      "controlBorder": "#85858d",
+      "accent": "#795312",
+      "onAccent": "#ffffff",
+      "focus": "#795312",
+      "danger": "#a52a36",
+      "hover": "#eeeeef",
+      "pressed": "#e4e4e7"
+    },
+    "dark": {
+      "bg": "#1e1e21",
+      "surface": "#242427",
+      "surfaceRaised": "#29292d",
+      "text": "#f2f2f3",
+      "muted": "#adadb5",
+      "border": "#3a3a40",
+      "controlBorder": "#74747c",
+      "accent": "#e8be6b",
+      "onAccent": "#252018",
+      "focus": "#e8be6b",
+      "danger": "#ffadb5",
+      "hover": "#303034",
+      "pressed": "#39393e"
+    }
+  },
   "spacing": [
     2,
     4,
@@ -50,14 +82,21 @@ export const tokens = {
     "panelRadius": 8,
     "borderWidth": 1,
     "headerHeight": 46,
-    "windowControlSize": 24
+    "windowControlSize": 24,
+    "workspaceGap": 6,
+    "workspaceInset": 8,
+    "panelPadding": 12,
+    "panelToolbarHeight": 36
   },
   "typography": {
     "fontFamily": "system-ui, sans-serif",
+    "modernFontFamily": "Inter, \"Adwaita Sans\", Cantarell, system-ui, sans-serif",
     "monospace": "ui-monospace, monospace",
     "fontSize": 14,
     "fontSecondary": 12,
+    "fontHeading": 16,
     "fontWeight": 400,
+    "fontWeightStrong": 650,
     "editorFontWeight": 550
   },
   "density": {

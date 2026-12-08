@@ -1,44 +1,89 @@
 import {
   useCallback, useEffect, useId, useLayoutEffect, useRef, useState,
-  type ComponentProps, type KeyboardEvent, type PointerEvent, type ReactNode,
+  type ComponentProps, type KeyboardEvent, type PointerEvent, type ReactNode, type RefObject,
 } from 'react';
 import { Button } from './controls.js';
 import { classes } from './primitives.js';
 
-export function AppShell({ header, footer, className, children, ...props }: ComponentProps<'div'> & {
+export type LayoutPreset = 'modern' | 'flush';
+
+function hasSlot(content: ReactNode) {
+  return content != null && typeof content !== 'boolean';
+}
+
+export type AppShellProps = ComponentProps<'div'> & {
   header?: ReactNode;
   footer?: ReactNode;
-}) {
-  return <div {...props} className={classes('p-app-shell', className)}>
+  preset?: LayoutPreset;
+};
+
+export function AppShell({ header, footer, preset, className, children, ...props }: AppShellProps) {
+  return <div {...props} className={classes('p-app-shell', className)}
+    data-layout-preset={preset} data-has-header={hasSlot(header) || undefined}>
     {header}
     <div className="p-app-content">{children}</div>
     {footer}
   </div>;
 }
 
-export function Panel({ className, ...props }: ComponentProps<'section'>) {
-  return <section {...props} className={classes('p-panel', className)} />;
+export type PanelProps = ComponentProps<'section'> & {
+  header?: ReactNode;
+  toolbar?: ReactNode;
+  footer?: ReactNode;
+  bodyClassName?: string;
+  tone?: 'default' | 'raised' | 'subtle';
+  preset?: LayoutPreset;
+};
+
+export function Panel({
+  className, header, toolbar, footer, bodyClassName, tone = 'default', preset, children, ...props
+}: PanelProps) {
+  const hasHeader = hasSlot(header);
+  const hasToolbar = hasSlot(toolbar);
+  const hasFooter = hasSlot(footer);
+  const hasBar = hasHeader || hasToolbar;
+  const hasBody = hasBar || hasFooter || bodyClassName != null;
+  return <section {...props} className={classes('p-panel', className)}
+    data-panel-tone={tone} data-layout-preset={preset}>
+    {hasBar && <div className="p-panel-bar">
+      {hasHeader && <header className="p-panel-header">{header}</header>}
+      {hasToolbar && <div className="p-panel-toolbar">{toolbar}</div>}
+    </div>}
+    {hasBody ? <div className={classes('p-panel-body', bodyClassName)}>{children}</div> : children}
+    {hasFooter && <footer className="p-panel-footer">{footer}</footer>}
+  </section>;
 }
 
-export function PanelGroup({ orientation = 'horizontal', className, ...props }: ComponentProps<'div'> & {
+export type PanelGroupProps = ComponentProps<'div'> & {
   orientation?: 'horizontal' | 'vertical';
-}) {
-  return <div {...props} className={classes('p-panel-group', className)} data-orientation={orientation} />;
+  preset?: LayoutPreset;
+};
+
+export function PanelGroup({ orientation = 'horizontal', preset, className, ...props }: PanelGroupProps) {
+  return <div {...props} className={classes('p-panel-group', className)} data-orientation={orientation}
+    data-layout-preset={preset} />;
 }
 
-export function WorkspaceLayout({ sidebar, inspector, children, className, ...props }: ComponentProps<'div'> & {
+export type WorkspaceLayoutProps = ComponentProps<'div'> & {
   sidebar?: ReactNode;
   inspector?: ReactNode;
-}) {
-  return <div {...props} className={classes('p-workspace-layout', className)}>
+  inset?: boolean;
+  preset?: LayoutPreset;
+};
+
+export function WorkspaceLayout({
+  sidebar, inspector, children, inset, preset, className, ...props
+}: WorkspaceLayoutProps) {
+  return <div {...props} className={classes('p-workspace-layout', className)}
+    data-workspace-inset={inset || undefined} data-layout-preset={preset}>
     {sidebar}
     <div className="p-workspace">{children}</div>
     {inspector}
   </div>;
 }
 
-export function Sidebar({ className, ...props }: ComponentProps<'nav'>) {
-  return <nav {...props} className={classes('p-sidebar', className)} />;
+export function Sidebar({ className, preset, ...props }: ComponentProps<'nav'> & { preset?: LayoutPreset }) {
+  return <nav {...props} className={classes('p-sidebar', className)} data-layout-preset={preset} />;
 }
 
 export function SidebarItem({ selected, className, children, icon, trailing, ...props }: ComponentProps<'button'> & {
@@ -74,24 +119,25 @@ export function StatusBar({ className, ...props }: ComponentProps<'footer'>) {
   return <footer {...props} className={classes('p-status-bar', className)} />;
 }
 
-export function Toolbar({ className, ...props }: ComponentProps<'div'>) {
-  return <div role="group" {...props} className={classes('p-toolbar', className)} />;
+export function Toolbar({ className, preset, ...props }: ComponentProps<'div'> & { preset?: LayoutPreset }) {
+  return <div role="group" {...props} className={classes('p-toolbar', className)} data-layout-preset={preset} />;
 }
 
-const handleSize = 8;
+const defaultHandleSize = 8;
 
 export function fitSplitSize({
-  available, preferred, min, max, remaining,
+  available, preferred, min, max, remaining, handleSize = defaultHandleSize,
 }: {
   available: number | null;
   preferred: number;
   min: number;
   max: number;
   remaining: number;
+  handleSize?: number;
 }) {
-  const ceiling = Math.max(0, available === null ? max : Math.min(max, available - handleSize - remaining));
-  const floor = Math.min(min, ceiling);
-  return { size: Math.round(Math.max(floor, Math.min(ceiling, preferred))), min: floor, max: ceiling };
+  const ceiling = Math.max(0, Math.floor(available === null ? max : Math.min(max, available - handleSize - remaining)));
+  const floor = Math.min(Math.ceil(min), ceiling);
+  return { size: Math.max(floor, Math.min(ceiling, Math.round(preferred))), min: floor, max: ceiling };
 }
 
 type SplitOrientation = 'horizontal' | 'vertical';
@@ -107,8 +153,9 @@ type ResizeSession = {
 };
 
 function ResizeHandle({
-  label, orientation, placement, primaryId, size, min, max, reset, change, commit, cancel,
+  elementRef, label, orientation, placement, primaryId, size, min, max, reset, change, commit, cancel,
 }: {
+  elementRef: RefObject<HTMLDivElement | null>;
   label: string;
   orientation: SplitOrientation;
   placement: SplitPlacement;
@@ -161,7 +208,7 @@ function ResizeHandle({
     if (event.pointerId === drag.current?.pointerId) end();
   };
 
-  return <div className="p-resize-handle" role="separator" aria-label={label} aria-controls={primaryId}
+  return <div ref={elementRef} className="p-resize-handle" role="separator" aria-label={label} aria-controls={primaryId}
     aria-orientation={vertical ? 'horizontal' : 'vertical'} aria-valuenow={size}
     aria-valuemin={min} aria-valuemax={max} aria-valuetext={`${size} px`}
     aria-disabled={max <= min || undefined} tabIndex={max <= min ? -1 : 0}
@@ -173,7 +220,9 @@ function ResizeHandle({
       end();
       const target = event.currentTarget;
       const bounds = target.getBoundingClientRect();
-      const scale = vertical ? bounds.height / target.offsetHeight : bounds.width / target.offsetWidth;
+      const style = getComputedStyle(target);
+      const length = parseFloat(vertical ? style.height : style.width);
+      const scale = (vertical ? bounds.height : bounds.width) / length;
       target.focus({ preventScroll: true });
       target.setPointerCapture(event.pointerId);
       drag.current = {
@@ -234,6 +283,7 @@ function readPreferred(key: string | undefined, fallback: number) {
 export type SplitViewProps = Omit<ComponentProps<'div'>, 'ref'> & {
   primary: ReactNode;
   label: string;
+  preset?: LayoutPreset;
   orientation?: SplitOrientation;
   primaryPlacement?: SplitPlacement;
   defaultSize?: number;
@@ -250,30 +300,48 @@ export type SplitViewProps = Omit<ComponentProps<'div'>, 'ref'> & {
 export function SplitView({
   primary, children, label, orientation = 'horizontal', primaryPlacement = 'start',
   defaultSize = 240, minSize = 120, maxSize = 640, secondaryMinSize = 160, collapseBelow,
-  collapsed = false, size: controlled, onSizeChange, storageKey, className, ...props
+  collapsed = false, size: controlled, onSizeChange, storageKey, preset, className, ...props
 }: SplitViewProps) {
   const root = useRef<HTMLDivElement>(null);
+  const handleRef = useRef<HTMLDivElement>(null);
   const id = useId();
-  const [available, setAvailable] = useState<number | null>(null);
+  const [{ available, handleSize }, setBounds] = useState<{
+    available: number | null;
+    handleSize: number;
+  }>({ available: null, handleSize: defaultHandleSize });
   const [preferred, setPreferred] = useState(() => readPreferred(storageKey, defaultSize));
   const latest = useRef(controlled ?? preferred);
   const beforeDrag = useRef<number | null>(null);
   latest.current = controlled ?? preferred;
   const vertical = orientation === 'vertical';
 
+  const hidden = collapsed || (collapseBelow !== undefined && available !== null && available < collapseBelow);
+
   useLayoutEffect(() => {
     const element = root.current;
     if (!element) return;
-    const measure = () => setAvailable(vertical ? element.clientHeight : element.clientWidth);
+    const handle = handleRef.current;
+    const measure = () => {
+      const style = getComputedStyle(element);
+      const padding = vertical
+        ? parseFloat(style.paddingTop) + parseFloat(style.paddingBottom)
+        : parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+      const available = Math.max(0, (vertical ? element.clientHeight : element.clientWidth) - padding);
+      const handleStyle = handle ? getComputedStyle(handle) : undefined;
+      const size = handleStyle ? parseFloat(vertical ? handleStyle.height : handleStyle.width) : defaultHandleSize;
+      const handleSize = Number.isFinite(size) ? size : defaultHandleSize;
+      setBounds(previous => previous.available === available && previous.handleSize === handleSize
+        ? previous : { available, handleSize });
+    };
     const observer = new ResizeObserver(measure);
     observer.observe(element);
+    if (handle) observer.observe(handle);
     measure();
     return () => observer.disconnect();
-  }, [vertical]);
+  }, [vertical, hidden]);
 
-  const hidden = collapsed || (collapseBelow !== undefined && available !== null && available < collapseBelow);
   const fit = (preference: number) => fitSplitSize({
-    available, preferred: preference, min: minSize, max: maxSize, remaining: secondaryMinSize,
+    available, preferred: preference, min: minSize, max: maxSize, remaining: secondaryMinSize, handleSize,
   });
   const { size, min, max } = fit(latest.current);
 
@@ -292,7 +360,7 @@ export function SplitView({
 
   const primaryPanel = <div key="primary" id={id} className="p-split-primary" hidden={hidden}
     style={{ flexBasis: size }}>{primary}</div>;
-  const handle = hidden ? null : <ResizeHandle key="handle" label={label} orientation={orientation}
+  const handle = hidden ? null : <ResizeHandle key="handle" elementRef={handleRef} label={label} orientation={orientation}
     placement={primaryPlacement} primaryId={id} size={size} min={min} max={max}
     change={value => {
       beforeDrag.current ??= latest.current;
@@ -308,7 +376,8 @@ export function SplitView({
     }} />;
   const secondaryPanel = <div key="secondary" className="p-split-secondary">{children}</div>;
 
-  return <div {...props} ref={root} className={classes('p-split-view', className)} data-orientation={orientation}>
+  return <div {...props} ref={root} className={classes('p-split-view', className)}
+    data-orientation={orientation} data-layout-preset={preset}>
     {primaryPlacement === 'start' ? [primaryPanel, handle, secondaryPanel] : [secondaryPanel, handle, primaryPanel]}
   </div>;
 }

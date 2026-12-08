@@ -74,7 +74,9 @@ const open = [];
 try {
   for (const port of ports) open.push(await connect(port));
   const [gallery, consumer] = open;
-  await gallery.check("document.querySelector('.gallery-footer')?.textContent.includes('Tauri desktop')", true);
+  await gallery.check("document.querySelector('.p-window-frame')?.dataset.native", 'true');
+  await gallery.check("document.querySelector('.p-app-shell')?.dataset.layoutPreset", 'modern');
+  await gallery.check("document.documentElement.dataset.pleiadesPalette", 'modern');
   await gallery.check("location.protocol", 'tauri:');
   await gallery.evaluate("document.querySelector('[aria-label=\"Zoom in\"]').click()");
   await gallery.check("document.querySelector('[aria-label^=\"Reset zoom\"]').textContent.trim()", '110%');
@@ -84,7 +86,11 @@ try {
   await gallery.check("document.querySelector('nav [aria-current=\"page\"]')?.textContent.trim()", 'Text & IME');
   await gallery.evaluate("Array.from(document.querySelectorAll('nav button')).find(button => button.textContent.trim() === 'IDE').click()");
   await gallery.check("document.querySelector('[aria-label=\"Output height\"]')?.getAttribute('aria-valuenow')", '96');
-  if (consumer) await consumer.check("document.querySelector('#draft')?.tagName", 'TEXTAREA');
+  if (consumer) {
+    await consumer.check("document.querySelector('#draft')?.tagName", 'TEXTAREA');
+    await consumer.check("document.querySelector('.p-app-shell')?.dataset.layoutPreset", 'modern');
+    await consumer.check("document.documentElement.dataset.pleiadesPalette", 'modern');
+  }
 
   const theme = join(config, 'pleiades');
   const destination = join(theme, 'theme.json');
@@ -95,19 +101,25 @@ try {
   };
   const radius = "document.documentElement.style.getPropertyValue('--p-control-radius')";
   const status = "document.querySelector('.shared-status [role=status]')?.textContent";
-  const expectRadius = value => Promise.all(open.map(app => app.check(radius, value)));
+  const gap = "document.documentElement.style.getPropertyValue('--p-workspace-gap')";
+  const palette = "document.documentElement.dataset.pleiadesPalette";
+  const expectAll = (expression, value) => Promise.all(open.map(app => app.check(expression, value)));
 
   await mkdir(theme, { recursive: true });
-  await setTheme({ schemaVersion: 1, appearance: { mode: 'dark', controlRadius: 0 } });
+  await setTheme({ schemaVersion: 1, appearance: { mode: 'dark', palette: 'default', workspaceGap: 8, controlRadius: 0 } });
   await gallery.check(status, 'Shared theme loaded');
-  await expectRadius('0px');
+  await expectAll(radius, '0px');
+  await expectAll(gap, '8px');
+  await expectAll(palette, 'default');
   await setTheme({ schemaVersion: 1, appearance: { mode: 'invalid', controlRadius: 12 } });
   await gallery.check(status, 'Keeping last valid theme');
   await setTheme({ schemaVersion: 1, appearance: { mode: 'dark', controlRadius: 4 } });
-  await expectRadius('4px');
+  await expectAll(radius, '4px');
+  await expectAll(palette, 'modern');
   await unlink(destination);
   await gallery.check(status, 'Built-in defaults');
-  await expectRadius('6px');
+  await expectAll(radius, '6px');
+  await expectAll(gap, '6px');
 
   for (const app of open) {
     await app.evaluate("setTimeout(() => document.querySelector('[aria-label=\"Close window\"]').click(), 250); true");

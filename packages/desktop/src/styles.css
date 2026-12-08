@@ -50,7 +50,7 @@
   min-inline-size: 0;
   gap: var(--p-space-8, 8px);
   padding-inline: calc(var(--p-space-12, 12px) + var(--p-space-2, 2px));
-  border-block-end: var(--p-border-width, 1px) solid var(--p-border, #76767c);
+  border-block-end: var(--p-layout-header-divider, var(--p-border-width, 1px)) solid var(--p-border, #76767c);
   background: var(--p-bg, Canvas);
   color: var(--p-text, CanvasText);
   --p-header-accent: var(--p-focus, Highlight);

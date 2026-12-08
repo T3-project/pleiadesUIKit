@@ -60,6 +60,7 @@ npm run test:e2e
 cargo test --locked --workspace
 ```
 
+- [Pleiades Modern, cách nhúng preset và ảnh trước/sau](docs/MODERN_UI.md)
 - [Kiến trúc, shared theme và giới hạn nền tảng](ARCHITECTURE.md)
 - [Đối chiếu với mã nguồn Mộc Notes](SOURCE_AUDIT.md)
 - [Kết quả build và kiểm thử](docs/VERIFICATION.md)

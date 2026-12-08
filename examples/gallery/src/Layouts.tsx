@@ -1,119 +1,248 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { Braces, FileText, Inbox, Mail, Network, Plus, RotateCcw } from 'lucide-react';
-import { Button, SplitView, SidebarItem, TextArea } from '@pleiades/ui';
+import {
+  Archive, Braces, FileJson, FileText, Inbox, Mail, NotebookPen, Plus, RotateCcw,
+} from 'lucide-react';
+import {
+  Button, IconButton, Panel, ScrollArea, SearchField, Sidebar, SidebarItem, SplitView, TextArea, Toolbar,
+} from '@pleiades/ui';
 import { useTheme } from '@pleiades/theme';
 
-const notes = [
-  { title: 'Daily notes', body: 'Outline the next iteration.\n\nReview window state and panel behavior at 125% scale.' },
-  { title: 'Design decisions', body: 'Keep a narrow navigation surface and give the editor the remaining width.' },
-  { title: 'Keyboard review', body: 'Check the order of the header, panel separator and editor.' },
+type Document = { title: string; body: string; summary: string };
+const notes: Document[] = [
+  { title: 'Modern layout review', summary: 'Panel spacing and hierarchy', body: [
+    'Workspace review',
+    '',
+    'Keep navigation close to the document and leave the main pane free for writing. A soft border separates adjacent panels while the shared background runs underneath.',
+    '',
+    'Review checklist',
+    '• Compare the light and dark palettes.',
+    '• Resize the notebook at 125% application zoom.',
+    '• Open Full Workspace Preview and check that the draft stays in place.',
+    '',
+    'The toolbar should follow the pane it belongs to. Keep window controls in the header so the same workspace can grow from one to three panels.',
+  ].join('\n') },
+  { title: 'Keyboard review', summary: 'Focus and navigation', body: 'Tab through the toolbar, move to the panel separator, and check the focus ring in light and dark.' },
+  { title: 'Release notes', summary: 'Preview changes', body: 'Modern adds inset panels, shared geometry, and compact pane toolbars.' },
+  { title: 'Meeting notes', summary: 'Thursday design review', body: 'Review the shell on a narrow window. Record any panel that clips its toolbar or body.' },
 ];
-const files = [
-  { title: 'main.ts', body: 'export function greet(name: string) {\n  return `Hello, ${name}`;\n}' },
-  { title: 'config.json', body: '{\n  "schemaVersion": 1,\n  "appearance": { "mode": "system" }\n}' },
+const files: Document[] = [
+  { title: 'main.ts', summary: 'Workspace entry point', body: [
+    "import { loadWorkspace } from './workspace';",
+    '',
+    'interface WorkspaceOptions {',
+    "  preset: 'modern' | 'flush';",
+    '  restorePanels: boolean;',
+    '}',
+    '',
+    'const options: WorkspaceOptions = {',
+    "  preset: 'modern',",
+    '  restorePanels: true,',
+    '};',
+    '',
+    'export async function start() {',
+    '  const workspace = await loadWorkspace(options);',
+    '  await workspace.restoreSession();',
+    '  return workspace;',
+    '}',
+  ].join('\n') },
+  { title: 'workspace.ts', summary: 'Session and pane state', body: [
+    'export function loadWorkspace() {',
+    '  return {',
+    '    async restoreSession() {',
+    '      // Restore each panel at its saved width.',
+    '    },',
+    '  };',
+    '}',
+  ].join('\n') },
+  { title: 'config.json', summary: 'Appearance settings', body: '{\n  "schemaVersion": 1,\n  "appearance": { "mode": "system" }\n}' },
 ];
 const messages = [
-  { title: 'Design review', body: 'Please review the keyboard navigation and window control placement before the next demo.' },
-  { title: 'Build complete', body: 'The Gallery build has finished. The next step is to open it on the target platform.' },
+  { title: 'Design review', sender: 'Alex Rivera', time: '09:41', body: 'Please review the keyboard navigation and window control placement before the next demo.\n\nThe Preview action gives the reading pane the same space it would have in a standalone window. Check both the three-pane layout and the layout after collapsing the mailbox.' },
+  { title: 'Build complete', sender: 'Build service', time: '08:27', body: 'The Gallery build has finished. Open it on the target platform and verify that the theme follows the system.' },
+  { title: 'Workspace feedback', sender: 'Sam Park', time: 'Yesterday', body: 'The new pane spacing makes switching documents easier. I will check the compact density on a smaller window.' },
 ];
-const title = { notes: 'Notes', ide: 'IDE', canvas: 'Canvas', mail: 'Mail' };
-const description = {
-  notes: 'Two columns with a persistent note list width.',
-  ide: 'Navigation and source editor with a collapsible output panel.',
-  canvas: 'A custom rendering surface inside the same window system.',
-  mail: 'Mailbox, thread list and reading pane with independent widths.',
-};
 
-export function LayoutDemo({ mode }: { mode: keyof typeof title }) {
-  return <>
-    <div className="page-heading"><h1>{title[mode]}</h1><p>{description[mode]}</p></div>
-    <div className="layout-demo">
-      {mode === 'canvas' ? <CanvasDemo /> : <TextLayout mode={mode} />}
-    </div>
-  </>;
+export function LayoutDemo({ mode }: { mode: 'notes' | 'ide' | 'canvas' | 'mail' }) {
+  if (mode === 'canvas') return <CanvasDemo />;
+  if (mode === 'mail') return <MailLayout />;
+  return <TextLayout mode={mode} />;
 }
 
-function TextLayout({ mode }: { mode: 'notes' | 'ide' | 'mail' }) {
-  const initial = mode === 'notes' ? notes : mode === 'ide' ? files : messages;
-  const [documents, setDocuments] = useState(initial);
+function TextLayout({ mode }: { mode: 'notes' | 'ide' }) {
+  const { theme } = useTheme();
+  const [documents, setDocuments] = useState(mode === 'notes' ? notes : files);
   const [index, setIndex] = useState(0);
+  const [query, setQuery] = useState('');
   const [output, setOutput] = useState(true);
-  const [mailbox, setMailbox] = useState<'Inbox' | 'Archive'>('Inbox');
   const current = documents[index];
-  const Icon = mode === 'notes' ? FileText : mode === 'ide' ? Braces : Mail;
-  const list = <div className="layout-sidebar">
-    <h2>{mode === 'notes' ? 'Notebook' : mode === 'ide' ? 'Explorer' : mailbox}</h2>
-    {mailbox !== 'Archive' ? documents.map((item, position) => <SidebarItem key={item.title} icon={<Icon size={14} />}
-      selected={position === index} onClick={() => setIndex(position)}>{item.title}</SidebarItem>) : <p>No archived messages</p>}
-  </div>;
+  const editingCode = mode === 'ide';
+  const addNote = () => {
+    setQuery('');
+    setIndex(documents.length);
+    setDocuments(items => [...items, { title: `Untitled ${items.length + 1}`, summary: 'New note', body: '' }]);
+  };
+  const updateDocument = (body: string) => {
+    setDocuments(items => items.map((item, position) => position === index ? { ...item, body } : item));
+  };
 
-  const editor = <div className="layout-editor">
-    <div className="section-heading"><h2>{current.title}</h2>
-      {mode === 'ide' && <Button variant="ghost" onClick={() => setOutput(value => !value)} aria-pressed={output}>Output</Button>}
-    </div>
-    {mode === 'mail' ? <p>{current.body}</p> : <TextArea aria-label="Document text" value={current.body}
-      onChange={event => {
-        const body = event.target.value;
-        setDocuments(items => items.map((item, position) => position === index ? { ...item, body } : item));
-      }} />}
-  </div>;
-  const content = mode === 'ide'
-    ? <SplitView orientation="vertical" primaryPlacement="end" primary={<div className="layout-output"><code>Workspace ready · {current.title}</code></div>}
-      label="Output height" defaultSize={96} minSize={56} maxSize={160} collapsed={!output} storageKey="pleiades.gallery.ide-output">{editor}</SplitView>
-    : mode === 'mail' && mailbox === 'Archive' ? <div className="layout-editor"><h2>Archive</h2><p>Choose Inbox to view sample messages.</p></div> : editor;
-  const workspace = <SplitView primary={list} label="Document list width" defaultSize={mode === 'mail' ? 135 : 164}
-    minSize={96} maxSize={250} secondaryMinSize={150} storageKey={`pleiades.gallery.${mode}-list`}>{content}</SplitView>;
+  const list = <Panel tone="subtle" aria-label={editingCode ? 'Explorer' : 'Notebook'}
+    header={<h2>{editingCode ? 'Explorer' : 'Notebook'}</h2>}
+    toolbar={!editingCode && <IconButton label="New note" onClick={addNote}><Plus /></IconButton>}>
+    {!editingCode && <div className="document-filter">
+      <SearchField label="Filter notes" placeholder="Search notes" value={query} onChange={event => setQuery(event.target.value)} />
+    </div>}
+    <Sidebar aria-label={editingCode ? 'Source files' : 'Notes'}>
+      {documents.map((item, position) => {
+        if (query && !item.title.toLowerCase().includes(query.trim().toLowerCase())) return null;
+        const Icon = editingCode ? item.title.endsWith('.json') ? FileJson : Braces : FileText;
+        return <SidebarItem key={item.title} className={editingCode ? undefined : 'stacked-row'}
+          icon={<Icon />} selected={position === index} onClick={() => setIndex(position)}>
+          <span className="document-name">{item.title}</span>
+          {!editingCode && <span className="row-detail">{item.summary}</span>}
+        </SidebarItem>;
+      })}
+    </Sidebar>
+  </Panel>;
 
-  if (mode !== 'mail') return workspace;
-  return <SplitView primary={<div className="layout-sidebar">
-    <h2>Mailbox</h2>
-    <SidebarItem icon={<Inbox size={14} />} selected={mailbox === 'Inbox'} onClick={() => setMailbox('Inbox')}>Inbox</SidebarItem>
-    <SidebarItem selected={mailbox === 'Archive'} onClick={() => setMailbox('Archive')}>Archive</SidebarItem>
-  </div>} label="Mailbox width" defaultSize={112} minSize={84} maxSize={175} secondaryMinSize={230}
-    collapseBelow={350} storageKey="pleiades.gallery.mailbox">{workspace}</SplitView>;
+  const editor = <Panel tone="raised" aria-label={editingCode ? 'Source editor' : 'Note editor'} header={<h2>{current.title}</h2>}
+    toolbar={editingCode && <Button variant="ghost" aria-pressed={output} onClick={() => setOutput(value => !value)}>Output</Button>}
+    bodyClassName={editingCode ? 'code-pane' : 'note-pane'}>
+    {editingCode
+      ? <SourceEditor key={current.title} value={current.body} onChange={updateDocument} />
+      : <>
+        <span className="note-path"><NotebookPen size={14} aria-hidden /> Notebook <span aria-hidden>›</span> {current.title}</span>
+        <TextArea className="document-text" aria-label="Document text" value={current.body} spellCheck
+          placeholder="Write a note…" onChange={event => updateDocument(event.target.value)} />
+      </>}
+  </Panel>;
+
+  const content = editingCode ? <SplitView orientation="vertical" primaryPlacement="end"
+    primary={<Panel aria-label="Output" header={<h2>Output</h2>}>
+      <ScrollArea className="output-text" smooth={theme.motion.smoothScrolling} durationMs={theme.motion.durationMs}>
+        <code>Workspace ready · {current.title}<br />Type check complete. No errors.</code>
+      </ScrollArea>
+    </Panel>} label="Output height" defaultSize={96} minSize={56} maxSize={250} collapsed={!output}
+    storageKey="pleiades.gallery.ide-output">{editor}</SplitView> : editor;
+
+  return <SplitView primary={list} label="Document list width" defaultSize={editingCode ? 168 : 198}
+    minSize={110} maxSize={296} secondaryMinSize={170} storageKey={`pleiades.gallery.${mode}-list`}>
+    {content}
+  </SplitView>;
 }
 
-type Point = { x: number; y: number };
-const nodes: Point[] = [{ x: .2, y: .53 }, { x: .45, y: .3 }, { x: .68, y: .6 }, { x: .82, y: .32 }];
+function SourceEditor({ value, onChange }: { value: string; onChange: (body: string) => void }) {
+  const lineNumbers = useRef<HTMLDivElement>(null);
+
+  return <div className="source-editor">
+    <div className="line-number-gutter" aria-hidden="true">
+      <div ref={lineNumbers}>{value.split('\n').map((_, index) => <div key={index}>{index + 1}</div>)}</div>
+    </div>
+    <TextArea className="document-text" aria-label="Document text" value={value} wrap="off" spellCheck={false}
+      onScroll={event => {
+        if (lineNumbers.current) lineNumbers.current.style.transform = `translateY(${-event.currentTarget.scrollTop}px)`;
+      }} onChange={event => onChange(event.target.value)} />
+  </div>;
+}
+
+function MailLayout() {
+  const { theme } = useTheme();
+  const [mailbox, setMailbox] = useState<'Inbox' | 'Archive'>('Inbox');
+  const [index, setIndex] = useState(0);
+  const current = messages[index];
+  const mailboxes = <Panel tone="subtle" aria-label="Mailboxes" header={<h2>Mailbox</h2>}>
+    <Sidebar aria-label="Mailboxes">
+      <SidebarItem icon={<Inbox />} selected={mailbox === 'Inbox'} onClick={() => setMailbox('Inbox')}>Inbox</SidebarItem>
+      <SidebarItem icon={<Archive />} selected={mailbox === 'Archive'} onClick={() => setMailbox('Archive')}>Archive</SidebarItem>
+    </Sidebar>
+  </Panel>;
+  const threads = <Panel aria-label="Threads" header={<h2>{mailbox}</h2>}>
+    {mailbox === 'Archive' ? <p className="empty-pane">No archived messages</p> :
+      <Sidebar aria-label="Messages">
+        {messages.map((message, position) => <SidebarItem key={message.title} className="stacked-row"
+          icon={<Mail />} selected={position === index} onClick={() => setIndex(position)}>
+          <span className="document-name">{message.title}</span><span className="row-detail">{message.sender}</span>
+        </SidebarItem>)}
+      </Sidebar>}
+  </Panel>;
+
+  return <SplitView primary={mailboxes} label="Mailbox width" defaultSize={136} minSize={96} maxSize={220}
+    secondaryMinSize={290} collapseBelow={440} storageKey="pleiades.gallery.mailbox">
+    <SplitView primary={threads} label="Document list width" defaultSize={214} minSize={100} maxSize={318}
+      secondaryMinSize={142} storageKey="pleiades.gallery.mail-list">
+      <Panel tone="raised" aria-label="Reading pane" header={<h2>{mailbox === 'Archive' ? 'Archive' : current.title}</h2>}>
+        <ScrollArea className="mail-reading" smooth={theme.motion.smoothScrolling} durationMs={theme.motion.durationMs}>
+          {mailbox === 'Archive' ? <p className="empty-pane">Choose Inbox to view sample messages.</p> :
+            <>
+              <div className="message-metadata"><span>{current.sender}</span><time>{current.time}</time></div>
+              <p>{current.body}</p>
+            </>}
+        </ScrollArea>
+      </Panel>
+    </SplitView>
+  </SplitView>;
+}
+
+type Node = { x: number; y: number; label: string };
+const nodes: Node[] = [
+  { x: .15, y: .54, label: 'Input' }, { x: .38, y: .34, label: 'Transform' },
+  { x: .62, y: .60, label: 'Review' }, { x: .84, y: .39, label: 'Export' },
+];
 
 function CanvasDemo() {
   const [points, setPoints] = useState(nodes);
   const canvas = useRef<HTMLCanvasElement>(null);
   const { theme } = useTheme();
+
   useLayoutEffect(() => {
     const element = canvas.current;
     const context = element?.getContext('2d');
     if (!element || !context) return;
     const draw = () => {
       const { clientWidth: width, clientHeight: height } = element;
+      if (!width || !height) return;
       const scale = devicePixelRatio * (Number(getComputedStyle(document.documentElement).getPropertyValue('--p-css-zoom')) || 1);
       element.width = Math.round(width * scale);
       element.height = Math.round(height * scale);
       context.setTransform(scale, 0, 0, scale, 0, 0);
-      context.clearRect(0, 0, width, height);
-      const palette = getComputedStyle(element);
-      context.fillStyle = palette.getPropertyValue('--p-control-border');
-      for (let x = 12; x < width; x += 16) {
-        for (let y = 12; y < height; y += 16) context.fillRect(x, y, 1, 1);
+
+      const styles = getComputedStyle(element);
+      const token = (name: string) => styles.getPropertyValue(`--p-${name}`).trim();
+      const grid = Number.parseFloat(token('space-16'));
+      const radius = Number.parseFloat(token('panel-radius'));
+      const border = Number.parseFloat(token('border-width'));
+      const fontSize = Number.parseFloat(token('font-secondary'));
+      const nodeWidth = Math.min(width / 6, grid * 6);
+      const nodeHeight = grid * 2;
+
+      context.globalAlpha = .5;
+      context.fillStyle = token('control-border');
+      for (let x = grid; x < width; x += grid) {
+        for (let y = grid; y < height; y += grid) context.fillRect(x, y, border, border);
       }
-      context.strokeStyle = palette.getPropertyValue('--p-control-border');
-      context.lineWidth = 2;
+      context.globalAlpha = 1;
+      context.strokeStyle = token('control-border');
+      context.lineWidth = border;
       context.beginPath();
       points.forEach(({ x, y }, index) => {
         if (index === 0) context.moveTo(x * width, y * height);
         else context.lineTo(x * width, y * height);
       });
       context.stroke();
-      points.forEach(({ x, y }, index) => {
+
+      context.font = `${fontSize}px ${token('font-family')}`;
+      context.textAlign = 'center';
+      context.textBaseline = 'middle';
+      points.forEach(({ x, y, label }, index) => {
+        const centerX = x * width;
+        const centerY = y * height;
+        const highlighted = index === 0;
         context.beginPath();
-        context.roundRect(x * width - 17, y * height - 13, 34, 26, 5);
-        context.fillStyle = palette.getPropertyValue('--p-accent-ui');
+        context.roundRect(centerX - nodeWidth / 2, centerY - nodeHeight / 2, nodeWidth, nodeHeight, radius);
+        context.fillStyle = token(highlighted ? 'accent-ui' : 'surface-raised');
         context.fill();
-        context.fillStyle = palette.getPropertyValue('--p-on-accent');
-        context.font = '12px system-ui';
-        context.textAlign = 'center';
-        context.textBaseline = 'middle';
-        context.fillText(String(index + 1), x * width, y * height);
+        if (!highlighted) context.stroke();
+        context.fillStyle = token(highlighted ? 'on-accent' : 'text');
+        context.fillText(label, centerX, centerY, Math.max(nodeWidth - grid / 2, 1));
       });
     };
     const observer = new ResizeObserver(draw);
@@ -128,14 +257,14 @@ function CanvasDemo() {
 
   const addNode = () => setPoints(current => {
     const index = current.length - nodes.length;
-    return [...current, { x: .16 + (index % 6) * .13, y: .72 + (Math.floor(index / 6) % 2) * .13 }];
+    return [...current, { x: .13 + (index % 6) * .145, y: .76 + (Math.floor(index / 6) % 2) * .13, label: `Node ${index + 1}` }];
   });
-  return <div className="canvas-demo">
-    <div className="canvas-tools"><Network size={16} aria-hidden />
+
+  return <Panel aria-label="Workflow canvas" header={<h2>Workflow</h2>}
+    toolbar={<Toolbar className="canvas-tools" aria-label="Canvas actions">
       <Button variant="ghost" onClick={addNode} disabled={points.length >= 16}><Plus size={14} /> Add node</Button>
-      <Button variant="ghost" onClick={() => setPoints(nodes)}><RotateCcw size={14} /> Reset</Button>
-      <span aria-live="polite">{points.length} nodes</span>
-    </div>
-    <canvas ref={canvas} aria-label={`Sequential graph of ${points.length} nodes`} role="img" />
-  </div>;
+      <IconButton label="Reset canvas" onClick={() => setPoints(nodes)}><RotateCcw /></IconButton>
+    </Toolbar>}>
+    <canvas className="workflow-canvas" ref={canvas} aria-label={`Sequential graph of ${points.length} nodes`} role="img" />
+  </Panel>;
 }

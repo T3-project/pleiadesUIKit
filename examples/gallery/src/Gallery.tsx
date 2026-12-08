@@ -1,39 +1,36 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
-  AppWindow, Blocks, Braces, ChevronRight, CircleGauge, List, Mail, Maximize2, Minus, NotebookPen,
+  Blocks, Braces, CircleGauge, List, Mail, Maximize2, Minimize2, Minus, NotebookPen, PanelLeft,
   PanelRight, Plus, TextCursorInput, Waypoints,
 } from 'lucide-react';
-import { ThemeProvider, useTheme } from '@pleiades/theme';
+import { modernThemeDefaults, ThemeProvider, useTheme } from '@pleiades/theme';
 import type { ThemeOverrides } from '@pleiades/theme';
 import { tauriThemeSource } from '@pleiades/theme/tauri';
 import { HeaderBar, useAppZoom, WindowFrame } from '@pleiades/desktop';
-import { Button, ScrollArea, SplitView } from '@pleiades/ui';
+import { AppShell, Button, IconButton, Panel, ScrollArea, Sidebar, SidebarItem, SplitView, Toolbar, WorkspaceLayout } from '@pleiades/ui';
 import { Appearance } from './Appearance.js';
 import { ComponentSamples, EditorSample, PerformanceSample, RecordSample } from './Samples.js';
 import { LayoutDemo } from './Layouts.js';
 
 const source = tauriThemeSource();
-const groups = [
-  {
-    name: 'Library',
-    links: [
-      { id: 'components', label: 'Components', icon: Blocks },
-      { id: 'editor', label: 'Text & IME', icon: TextCursorInput },
-      { id: 'records', label: 'Virtualized list', icon: List },
-      { id: 'diagnostics', label: 'Diagnostics', icon: CircleGauge },
-    ],
-  },
-  {
-    name: 'Workspaces',
-    links: [
-      { id: 'notes', label: 'Notes', icon: NotebookPen },
-      { id: 'ide', label: 'IDE', icon: Braces },
-      { id: 'canvas', label: 'Canvas', icon: Waypoints },
-      { id: 'mail', label: 'Mail', icon: Mail },
-    ],
-  },
+const library = [
+  { id: 'components', label: 'Components', icon: Blocks },
+  { id: 'editor', label: 'Text & IME', icon: TextCursorInput },
+  { id: 'records', label: 'Virtualized list', icon: List },
+  { id: 'diagnostics', label: 'Diagnostics', icon: CircleGauge },
 ] as const;
-type Page = typeof groups[number]['links'][number]['id'];
+const workspaces = [
+  { id: 'notes', label: 'Notes', icon: NotebookPen },
+  { id: 'ide', label: 'IDE', icon: Braces },
+  { id: 'canvas', label: 'Canvas', icon: Waypoints },
+  { id: 'mail', label: 'Mail', icon: Mail },
+] as const;
+const groups = [
+  { name: 'Library', links: library },
+  { name: 'Workspaces', links: workspaces },
+] as const;
+type Page = typeof library[number]['id'] | typeof workspaces[number]['id'];
+export type GalleryPreset = 'modern' | 'flush';
 
 export function Gallery() {
   const [overrides, setOverrides] = useState<ThemeOverrides>({});
@@ -46,59 +43,104 @@ export function Gallery() {
     };
   }), []);
 
-  return <ThemeProvider source={source} overrides={overrides}><Workspace setOverrides={update} /></ThemeProvider>;
+  return <ThemeProvider source={source} defaults={modernThemeDefaults} overrides={overrides}>
+    <Workspace setOverrides={update} />
+  </ThemeProvider>;
 }
 
 function Workspace({ setOverrides }: { setOverrides: (update: ThemeOverrides) => void }) {
   const [page, setPage] = useState<Page>('components');
+  const [preset, setPreset] = useState<GalleryPreset>('modern');
+  const [navigation, setNavigation] = useState(() => !matchMedia('(max-width: 420px)').matches);
   const [inspector, setInspector] = useState(() => !matchMedia('(max-width: 820px)').matches);
+  const [fullPreview, setFullPreview] = useState(false);
   const [error, setError] = useState('');
   const { theme } = useTheme();
   const zoom = useAppZoom({ storageKey: 'pleiades.gallery.zoom', onError: setError });
-  const label = groups.flatMap(group => [...group.links]).find(link => link.id === page)!.label;
-  const appearance = <Appearance setOverrides={setOverrides} />;
+  const workspace = workspaces.find(item => item.id === page);
+  const view = workspace ?? library.find(item => item.id === page)!;
+
+  useEffect(() => {
+    if (!fullPreview) return;
+    const exitPreview = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !event.defaultPrevented && !event.isComposing && event.keyCode !== 229) {
+        setFullPreview(false);
+      }
+    };
+    document.addEventListener('keydown', exitPreview);
+    return () => document.removeEventListener('keydown', exitPreview);
+  }, [fullPreview]);
+
+  const toggleNavigation = () => {
+    if (!navigation && matchMedia('(max-width: 640px)').matches) setInspector(false);
+    setNavigation(value => !value);
+  };
+  const toggleInspector = () => {
+    if (!inspector && matchMedia('(max-width: 640px)').matches) setNavigation(false);
+    setInspector(value => !value);
+  };
+  const header = <HeaderBar controlPlacement={theme.window.controlPlacement}
+    leading={!fullPreview && <IconButton label="Toggle navigation" variant="ghost" aria-pressed={navigation}
+      onClick={toggleNavigation}><PanelLeft /></IconButton>}
+    trailing={<Toolbar className="header-actions" aria-label="Workspace actions">
+      {workspace && <Button variant="ghost" className="preview-toggle"
+        aria-label={fullPreview ? 'Exit Full Workspace Preview' : 'Full Workspace Preview'}
+        aria-pressed={fullPreview} onClick={() => setFullPreview(value => !value)}>
+        {fullPreview ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+        <span>{fullPreview ? 'Exit preview' : 'Full preview'}</span>
+      </Button>}
+      <div className="application-zoom" role="group" aria-label="Application zoom">
+        <IconButton variant="ghost" disabled={!zoom.canZoomOut} label="Zoom out" onClick={zoom.zoomOut}><Minus /></IconButton>
+        <Button variant="ghost" className="zoom-value"
+          aria-label={`Reset zoom (currently ${Math.round(zoom.zoom * 100)}%)`}
+          onClick={zoom.resetZoom}>{Math.round(zoom.zoom * 100)}%</Button>
+        <IconButton variant="ghost" disabled={!zoom.canZoomIn} label="Zoom in" onClick={zoom.zoomIn}><Plus /></IconButton>
+      </div>
+      {!fullPreview && <IconButton variant="ghost" label="Toggle appearance" aria-pressed={inspector}
+        onClick={toggleInspector}><PanelRight /></IconButton>}
+    </Toolbar>}>
+    <h1 className="view-title">{view.label}</h1>
+  </HeaderBar>;
+
+  const nav = <Panel tone="subtle" aria-label="Navigation">
+    <Sidebar aria-label="Gallery">
+      {groups.map(group => <div key={group.name} className="nav-group" role="group" aria-label={group.name}>
+        <h2>{group.name}</h2>
+        {group.links.map(({ id, label, icon: Icon }) =>
+          <SidebarItem key={id} selected={id === page} icon={<Icon />} onClick={() => {
+            setPage(id);
+            if (matchMedia('(max-width: 520px)').matches) setNavigation(false);
+          }}>{label}</SidebarItem>)}
+      </div>)}
+    </Sidebar>
+  </Panel>;
 
   return <WindowFrame onError={setError}>
-    <div className="gallery-shell">
-      <HeaderBar controlPlacement={theme.window.controlPlacement}
-        leading={<div className="gallery-brand"><AppWindow size={17} aria-hidden /> Gallery</div>}
-        trailing={<div className="header-actions">
-          <Button variant="ghost" disabled={!zoom.canZoomOut} aria-label="Zoom out" onClick={zoom.zoomOut}><Minus size={15} /></Button>
-          <Button variant="ghost" aria-label={`Reset zoom (currently ${Math.round(zoom.zoom * 100)}%)`} onClick={zoom.resetZoom}>
-            {Math.round(zoom.zoom * 100)}%
-          </Button>
-          <Button variant="ghost" disabled={!zoom.canZoomIn} aria-label="Zoom in" onClick={zoom.zoomIn}><Plus size={15} /></Button>
-          <Button variant="ghost" className="appearance-toggle" aria-label="Toggle appearance" aria-pressed={inspector}
-            onClick={() => setInspector(value => !value)}><PanelRight size={17} /></Button>
-        </div>}>
-        <div className="breadcrumbs"><span>Pleiades</span><ChevronRight size={13} aria-hidden />{label}</div>
-      </HeaderBar>
-      {error && <div className="gallery-error" role="alert">{error}<Button variant="ghost" onClick={() => setError('')}>Dismiss</Button></div>}
-      <div className="gallery-body">
-        <SplitView primary={<nav className="gallery-navigation" aria-label="Gallery">
-          {groups.map(group => <div key={group.name} className="nav-group">
-            <h2>{group.name}</h2>
-            {group.links.map(({ id, label, icon: Icon }) =>
-              <button type="button" key={id} aria-current={id === page ? 'page' : undefined} onClick={() => setPage(id)}>
-                <Icon size={16} aria-hidden /><span>{label}</span>
-              </button>)}
-          </div>)}
-        </nav>} defaultSize={206} minSize={140} maxSize={290} label="Navigation width" storageKey="pleiades.gallery.nav">
-          <div className="gallery-workspace">
-            <ScrollArea className="gallery-content" smooth={theme.motion.smoothScrolling} durationMs={theme.motion.durationMs}>
-              <main key={page} className="content-page">
-                {page === 'components' ? <ComponentSamples />
-                  : page === 'editor' ? <EditorSample />
-                    : page === 'records' ? <RecordSample />
-                      : page === 'diagnostics' ? <PerformanceSample />
-                        : <LayoutDemo mode={page} />}
-              </main>
-            </ScrollArea>
-            {inspector && <div className="gallery-inspector">{appearance}</div>}
-          </div>
+    <AppShell preset={preset} header={header} data-preview={fullPreview ? 'full' : undefined}>
+      {error && <div className="gallery-error" role="alert">
+        {error}<Button variant="ghost" onClick={() => setError('')}>Dismiss</Button>
+      </div>}
+      <SplitView primary={nav} defaultSize={174} minSize={140} maxSize={280} label="Navigation width"
+        secondaryMinSize={210} collapsed={!navigation || fullPreview} storageKey="pleiades.gallery.nav">
+        <SplitView className="gallery-inspector-split" primary={<Appearance
+          setOverrides={setOverrides} preset={preset} setPreset={setPreset} />}
+        defaultSize={224} minSize={184} maxSize={300} secondaryMinSize={170} primaryPlacement="end"
+        label="Appearance width" collapsed={!inspector || fullPreview} storageKey="pleiades.gallery.appearance">
+          <WorkspaceLayout>
+            <main key={page} className="gallery-view" aria-label={view.label}>
+              {workspace ? <LayoutDemo mode={workspace.id} /> :
+                <Panel bodyClassName="gallery-library-body">
+                  <ScrollArea className="gallery-content" smooth={theme.motion.smoothScrolling} durationMs={theme.motion.durationMs}>
+                    {page === 'components' ? <ComponentSamples />
+                      : page === 'editor' ? <EditorSample />
+                        : page === 'records' ? <RecordSample />
+                          : <PerformanceSample />}
+                  </ScrollArea>
+                </Panel>}
+            </main>
+          </WorkspaceLayout>
         </SplitView>
-      </div>
-      <footer className="gallery-footer"><span>SDK 0.1.0</span><span><Maximize2 size={12} aria-hidden />{source ? 'Tauri desktop' : 'Browser preview'}</span></footer>
-    </div>
+      </SplitView>
+    </AppShell>
   </WindowFrame>;
 }

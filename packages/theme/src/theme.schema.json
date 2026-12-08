@@ -10,11 +10,14 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "palette": { "enum": ["default", "modern"] },
         "mode": { "enum": ["light", "dark", "system"] },
         "accent": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
         "density": { "enum": ["compact", "comfortable"] },
         "controlRadius": { "type": "integer", "minimum": 0, "maximum": 16 },
         "panelRadius": { "type": "integer", "minimum": 0, "maximum": 24 },
+        "workspaceGap": { "type": "integer", "minimum": 4, "maximum": 8 },
+        "workspaceInset": { "type": "integer", "minimum": 0, "maximum": 16 },
         "fontFamily": { "type": "string", "pattern": "^[\\p{L}\\p{N}][\\p{L}\\p{N} _-]{0,63}$" },
         "fontSize": { "type": "integer", "minimum": 11, "maximum": 22 },
         "fontWeight": { "type": "integer", "minimum": 350, "maximum": 700 }

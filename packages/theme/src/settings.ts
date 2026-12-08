@@ -1,14 +1,17 @@
 import { contrastRatio, readableAccent, tokens } from '@pleiades/design';
-import type { ColorMode, ColorScheme, Density } from '@pleiades/design';
+import type { ColorMode, ColorScheme, Density, ThemePalette } from '@pleiades/design';
 import schema from './theme.schema.json' with { type: 'json' };
 
 export interface ThemeOverrides {
   appearance?: {
     mode?: ColorMode;
+    palette?: ThemePalette;
     accent?: string;
     density?: Density;
     controlRadius?: number;
     panelRadius?: number;
+    workspaceGap?: number;
+    workspaceInset?: number;
     fontFamily?: string;
     fontSize?: number;
     fontWeight?: number;
@@ -76,6 +79,9 @@ function validate(value: unknown, rule: SchemaRule, path: string): void {
 }
 
 export const defaultTheme: ThemeConfig = Object.freeze({ schemaVersion: 1 });
+export const modernThemeDefaults: ThemeOverrides = Object.freeze({
+  appearance: Object.freeze({ palette: 'modern', density: 'compact' }),
+});
 
 export function parseTheme(text: string): ThemeConfig {
   const value: unknown = JSON.parse(text);
@@ -95,51 +101,64 @@ function present<T extends object>(value: T | undefined): Partial<T> {
   return Object.fromEntries(Object.entries(value ?? {}).filter(([, property]) => property !== undefined)) as Partial<T>;
 }
 
+function validatedLayer(layer: ThemeOverrides, name: string) {
+  const values = {
+    appearance: present(layer.appearance),
+    window: present(layer.window),
+    motion: present(layer.motion),
+  };
+  validate({ schemaVersion: 1, ...values }, schema as SchemaRule, name);
+  return values;
+}
+
 export function resolveTheme(
   shared: ThemeConfig = defaultTheme,
   overrides: ThemeOverrides = {},
   preferences: { dark: boolean; reducedMotion: boolean } = { dark: false, reducedMotion: false },
+  defaults: ThemeOverrides = {},
 ): ResolvedTheme {
-  const application = {
-    appearance: present(overrides.appearance),
-    window: present(overrides.window),
-    motion: present(overrides.motion),
-  };
-  validate({ schemaVersion: 1, ...application }, schema as SchemaRule, 'override');
+  const baseline = validatedLayer(defaults, 'app theme default');
+  const application = validatedLayer(overrides, 'override');
 
   const appearance = {
     mode: 'system' as ColorMode,
+    palette: 'default' as ThemePalette,
     density: 'comfortable' as Density,
     controlRadius: tokens.geometry.controlRadius,
     panelRadius: tokens.geometry.panelRadius,
+    workspaceGap: tokens.geometry.workspaceGap,
+    workspaceInset: tokens.geometry.workspaceInset,
     fontFamily: 'system-ui',
     fontSize: tokens.typography.fontSize,
     fontWeight: tokens.typography.fontWeight,
+    ...baseline.appearance,
     ...shared.appearance,
     ...application.appearance,
   };
   const scheme = appearance.mode === 'system' ? preferences.dark ? 'dark' : 'light' : appearance.mode;
-  const palette = tokens.colors[scheme];
-  const accent = application.appearance.accent ?? shared.appearance?.accent ?? palette.accent;
+  const colors = appearance.palette === 'modern' ? tokens.modernColors : tokens.colors;
+  const palette = colors[scheme];
+  const accent = appearance.accent ?? palette.accent;
   const controlAccent = readableAccent(accent, palette.surface, palette.text, 3);
   const strongForeground = contrastRatio(controlAccent, '#000000') >= contrastRatio(controlAccent, '#ffffff')
     ? '#000000'
     : '#ffffff';
-  const window = { radius: tokens.geometry.windowRadius, controlPlacement: 'system' as const, ...shared.window, ...application.window };
+  const window = { radius: tokens.geometry.windowRadius, controlPlacement: 'system' as const, ...baseline.window, ...shared.window, ...application.window };
   const motion = {
     enabled: true,
     durationMs: tokens.motion.durationMs,
     caretDurationMs: tokens.motion.caretDurationMs,
     smoothCaret: true,
     smoothScrolling: true,
+    ...baseline.motion,
     ...shared.motion,
     ...application.motion,
   };
   motion.enabled &&= !preferences.reducedMotion;
   motion.smoothCaret &&= motion.enabled;
   motion.smoothScrolling &&= motion.enabled;
-  const font = appearance.fontFamily === 'system-ui' ? tokens.typography.fontFamily
-    : `"${appearance.fontFamily}", ${tokens.typography.fontFamily}`;
+  const baseFont = appearance.palette === 'modern' ? tokens.typography.modernFontFamily : tokens.typography.fontFamily;
+  const font = appearance.fontFamily === 'system-ui' ? baseFont : `"${appearance.fontFamily}", ${baseFont}`;
   return {
     scheme, appearance: { ...appearance, accent }, window, motion,
     css: {
@@ -149,10 +168,13 @@ export function resolveTheme(
       '--p-focus': readableAccent(accent, palette.surface, palette.text),
       '--p-control-radius': `${appearance.controlRadius}px`,
       '--p-panel-radius': `${appearance.panelRadius}px`,
+      '--p-workspace-gap': `${appearance.workspaceGap}px`,
+      '--p-workspace-inset': `${appearance.workspaceInset}px`,
       '--p-window-radius': `${window.radius}px`,
       '--p-font-family': font,
       '--p-font-size': `${appearance.fontSize}px`,
       '--p-font-secondary': `${Math.max(11, appearance.fontSize - 2)}px`,
+      '--p-font-heading': `${appearance.fontSize + tokens.typography.fontHeading - tokens.typography.fontSize}px`,
       '--p-font-weight': String(appearance.fontWeight),
       '--p-duration': `${motion.enabled ? motion.durationMs : 0}ms`,
       '--p-caret-duration': `${motion.enabled ? motion.caretDurationMs : 0}ms`,

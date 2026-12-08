@@ -13,16 +13,20 @@ function media(query: string) {
 }
 
 /** Mount one provider per webview. Portaled dialogs inherit the document tokens. */
-export function ThemeProvider({ children, source, overrides }: {
+export function ThemeProvider({ children, source, defaults, overrides }: {
   children: ReactNode;
   source?: ThemeSource;
+  defaults?: ThemeOverrides;
   overrides?: ThemeOverrides;
 }) {
   const [shared, setShared] = useState(initialThemeState);
   const [system] = useState(() => ({ dark: media('(prefers-color-scheme: dark)'), motion: media('(prefers-reduced-motion: reduce)') }));
   const readPreferences = () => ({ dark: system.dark?.matches ?? false, reducedMotion: system.motion?.matches ?? false });
   const [preferences, setPreferences] = useState(readPreferences);
-  const theme = useMemo(() => resolveTheme(shared.settings, overrides, preferences), [shared.settings, overrides, preferences]);
+  const theme = useMemo(
+    () => resolveTheme(shared.settings, overrides, preferences, defaults),
+    [shared.settings, overrides, preferences, defaults],
+  );
 
   useEffect(() => {
     const update = () => setPreferences({ dark: system.dark?.matches ?? false, reducedMotion: system.motion?.matches ?? false });
@@ -42,6 +46,7 @@ export function ThemeProvider({ children, source, overrides }: {
     const root = document.documentElement;
     const attributes = {
       'data-pleiades-theme': theme.scheme,
+      'data-pleiades-palette': theme.appearance.palette,
       'data-pleiades-density': theme.appearance.density,
       'data-pleiades-motion': theme.motion.enabled ? 'on' : 'off',
     };
