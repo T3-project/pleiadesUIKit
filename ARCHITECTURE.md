@@ -19,7 +19,7 @@ Kho SDK dùng npm workspace cho package frontend và Cargo workspace cho plugin 
 {
   "schemaVersion": 1,
   "appearance": { "mode": "dark", "accent": "#d9b653", "density": "compact", "controlRadius": 0 },
-  "window": { "radius": 8, "controlPlacement": "left" },
+  "window": { "radius": 8, "controlPlacement": "system" },
   "motion": { "enabled": true, "durationMs": 120, "caretDurationMs": 150 }
 }
 ```
@@ -29,6 +29,10 @@ Native đọc tệp UTF-8 tối đa 64 KiB và theo dõi thư mục qua GIO, deb
 Màu, chế độ sáng/tối, density, control/panel radius, font và motion cập nhật trong WebView khi app sử dụng token tương ứng. `window.radius` chỉ đổi góc trong WebView. Bóng và radius ngoài của GTK cố định. `controlPlacement`, caret và smooth scroll được truyền từ theme vào component bởi app. Các giá trị truyền qua schema có kiểu, giới hạn và định dạng cụ thể. Theme runtime chỉ đọc cấu hình.
 
 ## Cửa sổ và bảo mật
+
+Mặc định, header theo `gtk-decoration-layout` trên Linux. GTK báo thứ tự, vị trí
+và bộ nút đang bật. Cửa sổ nhận thay đổi qua sự kiện native khi đang mở.
+Giá trị `controlPlacement` là tùy chọn ghi đè vị trí cho ứng dụng.
 
 Trên GTK Wayland, plugin áp CSS riêng cho từng window qua titlebar hiện có của Tao. Tiling và các trạng thái cửa sổ khác được xử lý ở GTK và frame DOM. Compositor sở hữu snap, geometry màn hình, placement và input region. SDK lưu kích thước floating logical và cờ maximized theo app khi đóng bình thường. Có thể cấu hình danh sách label qua Rust `Options`; luồng nhiều cửa sổ chưa qua nghiệm thu tương tác.
 

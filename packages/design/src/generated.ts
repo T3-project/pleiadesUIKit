@@ -49,7 +49,8 @@ export const tokens = {
     "controlRadius": 6,
     "panelRadius": 8,
     "borderWidth": 1,
-    "headerHeight": 52
+    "headerHeight": 46,
+    "windowControlSize": 24
   },
   "typography": {
     "fontFamily": "system-ui, sans-serif",

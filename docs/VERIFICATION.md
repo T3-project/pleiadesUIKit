@@ -36,3 +36,10 @@ python3 tests/native-gallery.py
 Tham số `--consumer /path/to/starter/target/debug/my-desktop-app` thêm ứng dụng
 từ template độc lập vào cùng lượt kiểm thử. Hai ứng dụng dùng cùng XDG config
 tạm và WebKit Inspector trên loopback. Test dọn các tiến trình sau khi chạy.
+
+## Cập nhật title bar GTK
+
+Vitest 22 đạt, Playwright 11 đạt và Rust 8 đạt. Trên Gallery đã đóng gói,
+WebKitGTK xác nhận header 46 px và nút tròn. Thay đổi GNOME button layout
+qua keyfile cấu hình tạm làm nút chuyển bên và đổi số lượng ngay khi Gallery
+đang mở.

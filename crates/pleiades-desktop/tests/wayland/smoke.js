@@ -14,12 +14,16 @@ try {
   if (start.text !== null) throw Error('initial theme must be absent');
   const frame = await invokeDesktop('frame_state');
   if (frame.tiled !== false) throw Error('initial frame must be floating');
+  if (typeof frame.decorationLayout !== 'string') throw Error('GTK decoration layout missing');
   if (!(await win.isResizable())) throw Error('window is not resizable');
-  let maxEvent = false;
-  await win.listen('pleiades:window-state', () => { maxEvent = true; });
+  let maxEvent = null;
+  await win.listen('pleiades:window-state', ({ payload }) => { maxEvent = payload; });
   await win.toggleMaximize();
   await new Promise(resolve => setTimeout(resolve, 500));
   if (!(await win.isMaximized()) || !maxEvent) throw Error('Wayland maximize event missing');
+  if (maxEvent.decorationLayout !== frame.decorationLayout) {
+    throw Error('frame state event lost the decoration layout');
+  }
   await win.toggleMaximize();
   await getCurrentWebview().setZoom(1.25);
   if (await invoke('plugin:window|destroy').then(() => true, () => false)) {
@@ -52,7 +56,7 @@ try {
       await report({ error: String(error) });
     }
   });
-  await report({ step: 'ready' });
+  await report({ step: 'ready', decorationLayout: frame.decorationLayout });
 } catch (error) {
   await report({ error: String(error) });
 }

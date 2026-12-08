@@ -42,9 +42,9 @@ export function Appearance({ setOverrides }: { setOverrides: (update: ThemeOverr
     <label className="setting">Panel radius <output>{appearance.panelRadius}px</output>
       <input type="range" aria-label="Panel radius" min={0} max={24} value={appearance.panelRadius} onChange={event => appearanceChange({ panelRadius: event.target.valueAsNumber })} />
     </label>
-    <label className="setting">Controls
+    <label className="setting">Window controls
       <select value={window.controlPlacement} onChange={event => windowChange({ controlPlacement: event.target.value as WindowSettings['controlPlacement'] })}>
-        <option value="left">Left</option><option value="right">Right</option>
+        <option value="system">System</option><option value="left">Left</option><option value="right">Right</option>
       </select>
     </label>
     <div className="settings-divider">

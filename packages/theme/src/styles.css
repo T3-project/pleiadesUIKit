@@ -19,7 +19,8 @@
   --p-control-radius: 6px;
   --p-panel-radius: 8px;
   --p-border-width: 1px;
-  --p-header-height: 52px;
+  --p-header-height: 46px;
+  --p-window-control-size: 24px;
   --p-control-height: 34px;
   --p-font-family: system-ui, sans-serif;
   --p-monospace: ui-monospace, monospace;

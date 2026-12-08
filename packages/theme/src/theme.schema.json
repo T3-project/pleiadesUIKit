@@ -25,7 +25,7 @@
       "additionalProperties": false,
       "properties": {
         "radius": { "type": "integer", "minimum": 0, "maximum": 24 },
-        "controlPlacement": { "enum": ["left", "right"] }
+        "controlPlacement": { "enum": ["system", "left", "right"] }
       }
     },
     "motion": {

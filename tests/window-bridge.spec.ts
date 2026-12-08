@@ -2,7 +2,10 @@ import { expect, test } from '@playwright/test';
 
 interface WindowMock {
   calls: { command: string; args: Record<string, unknown> }[];
-  setState: (state: { tiled?: boolean; maximized?: boolean; fullscreen?: boolean }) => Promise<void>;
+  setState: (state: { tiled?: boolean; maximized?: boolean; fullscreen?: boolean; decorationLayout?: string | null }) => Promise<void>;
+  changeFocus: (focused: boolean) => Promise<void>;
+  releaseFocusSnapshot: () => void;
+  focusSnapshotPending: boolean;
   releaseSnapshot: () => void;
   requestClose: () => Promise<void>;
   snapshotPending: boolean;
@@ -23,7 +26,10 @@ test('window chrome responds to native state and sends scoped window commands', 
     let id = 0;
     let releaseSnapshot!: () => void;
     const snapshot = new Promise<void>(resolve => { releaseSnapshot = resolve; });
-    const state = { maximized: false, fullscreen: false, tiled: false };
+    let releaseFocusSnapshot!: () => void;
+    const focusSnapshot = new Promise<void>(resolve => { releaseFocusSnapshot = resolve; });
+    const state = { focused: true, maximized: false, fullscreen: false, tiled: false, decorationLayout: ':close' as string | null };
+    const frameState = () => ({ tiled: state.tiled, decorationLayout: state.decorationLayout });
     const calls: WindowMock['calls'] = [];
 
     const emit = async (event: string, payload: unknown) => {
@@ -34,13 +40,17 @@ test('window chrome responds to native state and sends scoped window commands', 
 
     let requestId = 0;
     const mock: WindowMock = {
-      calls, releaseSnapshot, snapshotPending: false,
+      calls, releaseSnapshot, snapshotPending: false, releaseFocusSnapshot, focusSnapshotPending: false,
+      async changeFocus(focused) {
+        state.focused = focused;
+        await emit(focused ? 'tauri://focus' : 'tauri://blur', null);
+      },
       async requestClose() {
         await emit('pleiades:close-request', { requestId: ++requestId });
       },
       async setState(update) {
         Object.assign(state, update);
-        await emit('pleiades:window-state', { tiled: state.tiled });
+        await emit('pleiades:window-state', frameState());
       },
     };
 
@@ -62,6 +72,13 @@ test('window chrome responds to native state and sends scoped window commands', 
             case 'plugin:event|unlisten':
               listeners.delete(args.eventId as number);
               return;
+            case 'plugin:window|is_focused': {
+              const focused = state.focused;
+              mock.focusSnapshotPending = true;
+              await focusSnapshot;
+              mock.focusSnapshotPending = false;
+              return focused;
+            }
             case 'plugin:window|is_maximized':
               return state.maximized;
             case 'plugin:window|is_fullscreen':
@@ -75,11 +92,11 @@ test('window chrome responds to native state and sends scoped window commands', 
             case 'plugin:pleiades-desktop|theme_snapshot':
               return { revision: 0, text: null };
             case 'plugin:pleiades-desktop|frame_state': {
-              const tiled = state.tiled;
+              const frame = frameState();
               mock.snapshotPending = true;
               await snapshot;
               mock.snapshotPending = false;
-              return { tiled };
+              return frame;
             }
             case 'plugin:window|minimize':
             case 'plugin:window|start_dragging':
@@ -109,13 +126,62 @@ test('window chrome responds to native state and sends scoped window commands', 
   await expect(frame).toHaveAttribute('data-native', 'true');
   await expect(resize).toHaveCount(8);
   await expect.poll(() => page.evaluate(() => window.pleiadesWindowMock.snapshotPending)).toBe(true);
-  await page.evaluate(() => window.pleiadesWindowMock.setState({ tiled: true }));
+  const controls = page.locator('.p-window-control');
+  const titlebar = page.locator('.p-header-bar');
+  const close = page.getByRole('button', { name: 'Close window', exact: true });
+  const minimize = page.getByRole('button', { name: 'Minimize window', exact: true });
+  await expect(controls).toHaveCount(1);
+  await expect(close).toHaveCSS('border-radius', '50%');
+  await expect(close).toHaveCSS('width', '24px');
+  await expect(titlebar).toHaveCSS('height', '46px');
+
+  // The newer system layout wins over the delayed close-only IPC snapshot.
+  await page.evaluate(() => window.pleiadesWindowMock.setState({
+    tiled: true, decorationLayout: 'close,minimize:appmenu',
+  }));
   await expect(frame).toHaveAttribute('data-window-state', 'tiled');
   await expect(resize).toHaveCount(0);
   await page.evaluate(() => window.pleiadesWindowMock.releaseSnapshot());
   await expect.poll(() => page.evaluate(() => window.pleiadesWindowMock.snapshotPending)).toBe(false);
   await expect(frame).toHaveAttribute('data-window-state', 'tiled');
-  await page.evaluate(() => window.pleiadesWindowMock.setState({ tiled: false }));
+  await expect(titlebar.locator(':scope > .p-window-controls:first-child .p-window-control').first())
+    .toHaveAttribute('aria-label', 'Close window');
+  await expect(minimize).toBeVisible();
+
+  const leftButtons = titlebar.locator(':scope > .p-window-controls:first-child');
+  await expect(leftButtons).toHaveCSS('gap', '16px');
+  await expect(leftButtons).toHaveCSS('margin-right', '8px');
+  const brand = page.locator('.gallery-brand');
+  const heading = page.getByRole('heading', { name: 'Components', exact: true });
+  const styleColor = (node: Element) => getComputedStyle(node).color;
+  const activeText = await brand.evaluate(styleColor);
+  const activeIcon = await brand.locator('svg').evaluate(styleColor);
+  const contentText = await heading.evaluate(styleColor);
+  const initialBounds = await close.boundingBox();
+
+  await expect.poll(() => page.evaluate(() => window.pleiadesWindowMock.focusSnapshotPending)).toBe(true);
+  await page.evaluate(() => window.pleiadesWindowMock.changeFocus(false));
+  await expect(frame).toHaveAttribute('data-window-focused', 'false');
+  await expect(brand).not.toHaveCSS('color', activeText);
+  await expect(brand.locator('svg')).not.toHaveCSS('color', activeIcon);
+  await expect(heading).toHaveCSS('color', contentText);
+  expect(await close.boundingBox()).toEqual(initialBounds);
+
+  await page.evaluate(() => window.pleiadesWindowMock.releaseFocusSnapshot());
+  await expect.poll(() => page.evaluate(() => window.pleiadesWindowMock.focusSnapshotPending)).toBe(false);
+  await expect(frame).toHaveAttribute('data-window-focused', 'false');
+  await page.evaluate(() => window.pleiadesWindowMock.changeFocus(true));
+  await expect(frame).toHaveAttribute('data-window-focused', 'true');
+  await expect(brand).toHaveCSS('color', activeText);
+  await expect(brand.locator('svg')).toHaveCSS('color', activeIcon);
+  await expect(page.getByRole('button', { name: 'Maximize window', exact: true })).toHaveCount(0);
+  await page.getByRole('combobox', { name: 'Window controls' }).selectOption('right');
+  await expect(titlebar.locator(':scope > .p-window-controls:last-child .p-window-control')).toHaveCount(2);
+  await page.getByRole('combobox', { name: 'Window controls' }).selectOption('system');
+  await expect(titlebar.locator(':scope > .p-window-controls:first-child .p-window-control')).toHaveCount(2);
+  await page.evaluate(() => window.pleiadesWindowMock.setState({ tiled: false, decorationLayout: 'minimize:maximize,close' }));
+  await expect(titlebar.locator(':scope > .p-window-controls:last-child .p-window-control').first())
+    .toHaveAttribute('aria-label', 'Maximize window');
   await expect(resize).toHaveCount(8);
 
   await page.getByRole('button', { name: 'Minimize window', exact: true }).click();

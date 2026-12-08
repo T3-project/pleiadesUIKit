@@ -61,6 +61,7 @@ impl Default for LinuxIme {
 #[derive(Default)]
 struct WindowData {
     tiled: bool,
+    decoration_layout: Option<String>,
     lifecycle: lifecycle::Gate,
     placement: placement::Placement,
 }
@@ -108,8 +109,19 @@ impl Desktop {
 }
 
 #[derive(Serialize, Clone)]
+#[serde(rename_all = "camelCase")]
 struct FrameState {
     tiled: bool,
+    decoration_layout: Option<String>,
+}
+
+impl WindowData {
+    fn frame_state(&self) -> FrameState {
+        FrameState {
+            tiled: self.tiled,
+            decoration_layout: self.decoration_layout.clone(),
+        }
+    }
 }
 
 #[tauri::command]
@@ -118,8 +130,8 @@ fn frame_state<R: Runtime>(
     webview: Webview<R>,
 ) -> Result<FrameState, String> {
     let window = desktop.webview(&webview)?;
-    let tiled = window.lock().unwrap().tiled;
-    Ok(FrameState { tiled })
+    let state = window.lock().unwrap().frame_state();
+    Ok(state)
 }
 
 #[tauri::command]

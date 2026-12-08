@@ -13,7 +13,7 @@ export interface ThemeOverrides {
     fontSize?: number;
     fontWeight?: number;
   };
-  window?: { radius?: number; controlPlacement?: 'left' | 'right' };
+  window?: { radius?: number; controlPlacement?: 'system' | 'left' | 'right' };
   motion?: {
     enabled?: boolean;
     durationMs?: number;
@@ -125,7 +125,7 @@ export function resolveTheme(
   const strongForeground = contrastRatio(controlAccent, '#000000') >= contrastRatio(controlAccent, '#ffffff')
     ? '#000000'
     : '#ffffff';
-  const window = { radius: tokens.geometry.windowRadius, controlPlacement: 'right' as const, ...shared.window, ...application.window };
+  const window = { radius: tokens.geometry.windowRadius, controlPlacement: 'system' as const, ...shared.window, ...application.window };
   const motion = {
     enabled: true,
     durationMs: tokens.motion.durationMs,

@@ -19,7 +19,7 @@ export function App() {
   const zoom = useAppZoom({ storageKey: 'my-app.zoom' });
   return (
     <WindowFrame onError={console.error}>
-      <HeaderBar controlPlacement="left" trailing={
+      <HeaderBar trailing={
         <button type="button" onClick={zoom.resetZoom}>{Math.round(zoom.zoom * 100)}%</button>
       }>
         <nav aria-label="Workspace">{/* Tabs or breadcrumbs */}</nav>
@@ -32,7 +32,15 @@ export function App() {
 
 `HeaderBar` accepts `leading`, `children`, and `trailing` slots. Put
 `data-window-no-drag` on any custom interactive region. Set `controls={false}`
-to place a separate `WindowControls` within the frame. For a custom header set
+to place a separate `WindowControls` within the frame. The default
+`controlPlacement="system"` uses the GTK window button layout, including
+button visibility, order and split placement. The frame applies GTK layout
+changes while open. On platforms without a reported layout, a close button
+is shown. An explicit left or right override moves the displayed buttons.
+
+`WindowFrame` exposes native focus as `data-window-focused`. The default
+header dims foreground colors when the window loses focus, preserving
+the layout and content colors. Custom slot icons can use `--p-header-accent`. For a custom header set
 `draggable={false}` and use `WindowDragRegion` around the area that should drag.
 
 Close guards run in registration order and share one in-flight decision.

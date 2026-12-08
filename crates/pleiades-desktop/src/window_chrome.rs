@@ -13,23 +13,22 @@ pub(crate) fn configure<R: Runtime>(window: &Window<R>, state: SharedWindow) -> 
 
 #[cfg(target_os = "linux")]
 fn configure_linux<R: Runtime>(window: &Window<R>, state: SharedWindow) -> tauri::Result<()> {
-    use crate::{FrameState, FRAME_EVENT};
     use gtk::{glib::Propagation, prelude::*};
-    use tauri::{Emitter, EventTarget};
 
     let gtk_window = window.gtk_window()?;
     if let Some(surface) = gtk_window.window() {
         state.lock().unwrap().tiled = is_tiled(surface.state());
     }
+    watch_decoration_layout(window, &gtk_window, &state);
+
     let event_window = window.clone();
     gtk_window.connect_window_state_event(move |_widget, event| {
-        let tiled = is_tiled(event.new_window_state());
-        state.lock().unwrap().tiled = tiled;
-        let _ = event_window.emit_to(
-            EventTarget::labeled(event_window.label()),
-            FRAME_EVENT,
-            FrameState { tiled },
-        );
+        let frame = {
+            let mut state = state.lock().unwrap();
+            state.tiled = is_tiled(event.new_window_state());
+            state.frame_state()
+        };
+        emit_frame(&event_window, frame);
         Propagation::Proceed
     });
 
@@ -55,6 +54,53 @@ fn configure_linux<R: Runtime>(window: &Window<R>, state: SharedWindow) -> tauri
     // Activate GTK's native shadow on the existing client decorations.
     gtk_window.set_decorated(true);
     Ok(())
+}
+
+#[cfg(target_os = "linux")]
+fn watch_decoration_layout<R: Runtime>(
+    window: &Window<R>,
+    gtk_window: &gtk::ApplicationWindow,
+    state: &SharedWindow,
+) {
+    use gtk::prelude::*;
+    use std::cell::Cell;
+
+    let Some(settings) = gtk_window.settings() else {
+        return;
+    };
+    state.lock().unwrap().decoration_layout = settings.gtk_decoration_layout().map(String::from);
+    let state = state.clone();
+    let event_window = window.clone();
+    let handler = settings.connect_gtk_decoration_layout_notify(move |settings| {
+        let layout = settings.gtk_decoration_layout().map(String::from);
+        let frame = {
+            let mut state = state.lock().unwrap();
+            if state.decoration_layout == layout {
+                return;
+            }
+            state.decoration_layout = layout;
+            state.frame_state()
+        };
+        emit_frame(&event_window, frame);
+    });
+    // Settings are shared by every GTK window on the screen.
+    let handler = Cell::new(Some(handler));
+    gtk_window.connect_destroy(move |_| {
+        if let Some(handler) = handler.take() {
+            settings.disconnect(handler);
+        }
+    });
+}
+
+#[cfg(target_os = "linux")]
+fn emit_frame<R: Runtime>(window: &Window<R>, frame: crate::FrameState) {
+    use tauri::{Emitter, EventTarget};
+
+    let _ = window.emit_to(
+        EventTarget::labeled(window.label()),
+        crate::FRAME_EVENT,
+        frame,
+    );
 }
 
 #[cfg(target_os = "linux")]

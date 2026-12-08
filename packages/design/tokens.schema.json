@@ -192,7 +192,8 @@
         "controlRadius",
         "panelRadius",
         "borderWidth",
-        "headerHeight"
+        "headerHeight",
+        "windowControlSize"
       ],
       "additionalProperties": false,
       "properties": {
@@ -209,6 +210,10 @@
           "minimum": 0
         },
         "borderWidth": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "windowControlSize": {
           "type": "integer",
           "minimum": 0
         },

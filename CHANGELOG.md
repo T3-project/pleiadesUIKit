@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Căn giữa glyph và tách nhóm nút tròn khỏi nội dung title bar.
+- Làm dịu chữ và biểu tượng title bar khi cửa sổ mất focus.
+
+- Thu gọn title bar xuống 46 px và dùng nút tròn 24 px.
+- Theo dõi thiết lập GTK để cập nhật vị trí, thứ tự và số nút cửa sổ khi đang chạy.
+
 ## 0.1.0 — local development
 
 - Khởi tạo SDK với năm npm package, crate Tauri, Gallery và template ứng dụng.

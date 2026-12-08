@@ -5,14 +5,21 @@ import {
 import { invoke, isTauri } from '@tauri-apps/api/core';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { attachCloseBridge, CloseContext, CloseCoordinator, requestNativeClose } from './close.js';
+import { resolveDecorationLayout } from './decoration-layout.js';
+import type { ControlPlacement } from './decoration-layout.js';
 
 type AppWindow = ReturnType<typeof getCurrentWindow>;
 type ResizeDirection = Parameters<AppWindow['startResizeDragging']>[0];
 
-interface WindowState {
+interface FrameState {
   tiled: boolean;
+  decorationLayout?: string | null;
+}
+
+interface WindowState extends FrameState {
   maximized: boolean;
   fullscreen: boolean;
+  focused: boolean;
 }
 
 interface WindowChrome {
@@ -25,7 +32,7 @@ interface WindowChrome {
 }
 
 const ChromeContext = createContext<WindowChrome | null>(null);
-const floatingState: WindowState = { tiled: false, maximized: false, fullscreen: false };
+const floatingState: WindowState = { tiled: false, maximized: false, fullscreen: false, focused: true };
 
 const resizeDirections: ResizeDirection[] = [
   'North', 'NorthEast', 'East', 'SouthEast', 'South', 'SouthWest', 'West', 'NorthWest',
@@ -63,29 +70,39 @@ const defaultLabels: WindowControlsLabels = {
 
 export interface WindowControlsProps extends HTMLAttributes<HTMLDivElement> {
   labels?: Partial<WindowControlsLabels>;
+  side?: 'left' | 'right';
+  placement?: ControlPlacement;
 }
 
-export function WindowControls({ labels, className = '', ...props }: WindowControlsProps) {
+export function WindowControls({
+  labels, side, placement, className = '', ...props
+}: WindowControlsProps) {
   const chrome = useWindowChrome();
   const strings = { ...defaultLabels, ...labels };
-  const maximizeLabel = chrome.state.maximized ? strings.restore : strings.maximize;
+  const layout = resolveDecorationLayout(chrome.state.decorationLayout ?? null, placement);
+  const buttons = side ? layout[side] : [...layout.left, ...layout.right];
+  if (!buttons.length) return null;
+
+  const actions = {
+    minimize: chrome.minimize,
+    maximize: chrome.toggleMaximize,
+    close: chrome.close,
+  };
   return (
-    <div {...props} className={`p-window-controls ${className}`} role="group" aria-label={strings.group} data-window-no-drag="">
-      <button type="button" className="p-window-control" aria-label={strings.minimize}
-        title={chrome.native ? strings.minimize : strings.unavailable}
-        disabled={!chrome.native} onClick={chrome.minimize}>
-        <span className="p-window-icon" data-icon="minimize" aria-hidden="true" />
-      </button>
-      <button type="button" className="p-window-control" aria-label={maximizeLabel}
-        title={chrome.native ? maximizeLabel : strings.unavailable}
-        disabled={!chrome.native || chrome.state.fullscreen} onClick={chrome.toggleMaximize}>
-        <span className="p-window-icon" data-icon={chrome.state.maximized ? 'restore' : 'maximize'} aria-hidden="true" />
-      </button>
-      <button type="button" className="p-window-control" data-close="" aria-label={strings.close}
-        title={chrome.native ? strings.close : strings.unavailable}
-        disabled={!chrome.native} onClick={chrome.close}>
-        <span className="p-window-icon" data-icon="close" aria-hidden="true" />
-      </button>
+    <div {...props} className={`p-window-controls ${className}`} role="group"
+      aria-label={strings.group} data-window-no-drag="">
+      {buttons.map(button => {
+        const restored = button === 'maximize' && chrome.state.maximized;
+        const label = restored ? strings.restore : strings[button];
+        return (
+          <button key={button} type="button" className="p-window-control" aria-label={label}
+            title={chrome.native ? label : strings.unavailable}
+            disabled={!chrome.native || (button === 'maximize' && chrome.state.fullscreen)}
+            onClick={actions[button]}>
+            <span className="p-window-icon" data-icon={restored ? 'restore' : button} aria-hidden="true" />
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -107,25 +124,24 @@ export function WindowDragRegion({ as: Element = 'div', className = '', onMouseD
 export interface HeaderBarProps extends HTMLAttributes<HTMLElement> {
   leading?: ReactNode;
   trailing?: ReactNode;
-  controlPlacement?: 'left' | 'right';
+  controlPlacement?: ControlPlacement;
   controls?: boolean;
   controlLabels?: Partial<WindowControlsLabels>;
   draggable?: boolean;
 }
 
 export function HeaderBar({
-  leading, trailing, controlPlacement = 'right', controls = true, controlLabels,
+  leading, trailing, controlPlacement = 'system', controls = true, controlLabels,
   draggable = true, children, className = '', ...props
 }: HeaderBarProps) {
-  const buttons = controls && <WindowControls labels={controlLabels} />;
   const cls = `p-header-bar ${className}`;
   const slots = (
     <>
-      {controlPlacement === 'left' && buttons}
+      {controls && <WindowControls side="left" placement={controlPlacement} labels={controlLabels} />}
       {leading != null && <div className="p-header-leading">{leading}</div>}
       <div className="p-header-main">{children}</div>
       {trailing != null && <div className="p-header-trailing">{trailing}</div>}
-      {controlPlacement === 'right' && buttons}
+      {controls && <WindowControls side="right" placement={controlPlacement} labels={controlLabels} />}
     </>
   );
   return draggable
@@ -145,15 +161,20 @@ function useNativeWindowState(appWindow: AppWindow | null, report: (message: str
     let disposed = false;
     let pendingFrame: number | null = null;
     let stateRequest = 0;
-    let tileRevision = 0;
+    let frameRevision = 0;
+    let focusRevision = 0;
     let queryFailed = false;
     const listeners: (() => void)[] = [];
     const retain = (unlisten: () => void) => {
       if (disposed) unlisten();
       else listeners.push(unlisten);
     };
-    const updateTiled = (tiled: boolean) => {
-      setState(previous => previous.tiled === tiled ? previous : { ...previous, tiled });
+    const updateFrame = ({ tiled, decorationLayout }: FrameState) => {
+      setState(previous => previous.tiled === tiled && previous.decorationLayout === decorationLayout
+        ? previous : { ...previous, tiled, decorationLayout });
+    };
+    const updateFocus = (focused: boolean) => {
+      setState(previous => previous.focused === focused ? previous : { ...previous, focused });
     };
     const refresh = () => {
       if (disposed || pendingFrame !== null) return;
@@ -176,18 +197,31 @@ function useNativeWindowState(appWindow: AppWindow | null, report: (message: str
     void appWindow.onResized(refresh).then(retain).then(refresh).catch(error => {
       if (!disposed) report(`Could not subscribe to window resize: ${String(error)}`);
     });
-    void appWindow.listen<Pick<WindowState, 'tiled'>>('pleiades:window-state', ({ payload }) => {
+    void appWindow.onFocusChanged(({ payload }) => {
       if (disposed) return;
-      tileRevision++;
-      updateTiled(payload.tiled);
+      focusRevision++;
+      updateFocus(payload);
+    }).then(async unlisten => {
+      retain(unlisten);
+      if (disposed) return;
+      const initialRevision = focusRevision;
+      const focused = await appWindow.isFocused();
+      if (!disposed && initialRevision === focusRevision) updateFocus(focused);
+    }).catch(error => {
+      if (!disposed) report(`Could not read window focus: ${String(error)}`);
+    });
+    void appWindow.listen<FrameState>('pleiades:window-state', ({ payload }) => {
+      if (disposed) return;
+      frameRevision++;
+      updateFrame(payload);
       refresh();
     }).then(async unlisten => {
       retain(unlisten);
       if (disposed) return;
-      // A newer tile/untile event wins over an earlier IPC snapshot.
-      const initialRevision = tileRevision;
-      const snapshot = await invoke<Pick<WindowState, 'tiled'>>('plugin:pleiades-desktop|frame_state');
-      if (!disposed && initialRevision === tileRevision) updateTiled(snapshot.tiled);
+      // A newer GTK frame event wins over an earlier IPC snapshot.
+      const initialRevision = frameRevision;
+      const snapshot = await invoke<FrameState>('plugin:pleiades-desktop|frame_state');
+      if (!disposed && initialRevision === frameRevision) updateFrame(snapshot);
     }).catch(error => {
       if (!disposed) report(`Could not subscribe to window frame state: ${String(error)}`);
     });
@@ -253,7 +287,8 @@ export function WindowFrame({ children, onError, className = '', ...props }: Win
   return (
     <CloseContext.Provider value={coordinator}>
       <ChromeContext.Provider value={chrome}>
-        <div {...props} className={`p-window-frame ${className}`} data-native={chrome.native} data-window-state={mode}>
+        <div {...props} className={`p-window-frame ${className}`} data-native={chrome.native}
+          data-window-state={mode} data-window-focused={state.focused}>
           <div className="p-window-content">{children}</div>
           {appWindow && floating && resizeDirections.map(direction => (
             <div key={direction} className="p-window-resize-handle" data-direction={direction}

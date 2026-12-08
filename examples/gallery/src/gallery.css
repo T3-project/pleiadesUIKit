@@ -20,7 +20,7 @@ code { font-family: var(--p-monospace); }
   gap: var(--p-space-6);
 }
 .gallery-brand { font-weight: 700; white-space: nowrap; padding-inline-end: var(--p-space-12); }
-.gallery-brand svg { color: var(--p-focus); }
+.gallery-brand svg { color: var(--p-header-accent, var(--p-focus)); }
 .breadcrumbs { color: var(--p-text); font-size: var(--p-font-secondary); white-space: nowrap; overflow: hidden; }
 .breadcrumbs span, .breadcrumbs svg { color: var(--p-muted); }
 .header-actions { gap: var(--p-space-2); }
