@@ -5,10 +5,10 @@
 Đóng gói bằng `npm run pack:sdk`. Trong repo ứng dụng khai báo các package cần dùng theo phiên bản. Giai đoạn phát triển cục bộ, có thể cài tarball với đường dẫn và lưu lockfile.
 
 ```sh
-npm install /path/to/Pleiades/artifacts/pleiades-design-0.1.0.tgz \
-  /path/to/Pleiades/artifacts/pleiades-theme-0.1.0.tgz \
-  /path/to/Pleiades/artifacts/pleiades-ui-0.1.0.tgz \
-  /path/to/Pleiades/artifacts/pleiades-desktop-0.1.0.tgz
+npm install /path/to/pleiadesUIKit/artifacts/pleiades-design-0.1.0.tgz \
+  /path/to/pleiadesUIKit/artifacts/pleiades-theme-0.1.0.tgz \
+  /path/to/pleiadesUIKit/artifacts/pleiades-ui-0.1.0.tgz \
+  /path/to/pleiadesUIKit/artifacts/pleiades-desktop-0.1.0.tgz
 ```
 
 Dùng `@pleiades/editor` khi cần caret. Mẫu `npm run create-app -- ../my-app --local` cung cấp lockfile với đúng tarball và Cargo patch. Mẫu đã được kiểm tra bằng `npm ci` và `npm run build` bên ngoài workspace. Khi cài từ registry riêng, chỉnh npm registry cho scope và Cargo source theo quy trình của nhóm.

@@ -1,7 +1,8 @@
 {
-  "name": "pleiades-sdk",
+  "name": "pleiades-uikit",
   "version": "0.1.0",
   "private": true,
+  "repository": { "type": "git", "url": "git+https://github.com/Pleiades-project/pleiadesUIKit.git" },
   "type": "module",
   "engines": { "node": ">=22.12.0" },
   "workspaces": ["packages/*", "examples/gallery"],

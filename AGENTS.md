@@ -1,6 +1,6 @@
-# Pleiades agent guide
+# pleiadesUIKit agent guide
 
-Pleiades là SDK polyrepo. App dùng package có phiên bản. Gallery ở `examples/gallery` tiêu thụ API public, template ở `templates/tauri-react` dùng dependency ngoài workspace.
+pleiadesUIKit là SDK polyrepo. App dùng package có phiên bản. Gallery ở `examples/gallery` tiêu thụ API public, template ở `templates/tauri-react` dùng dependency ngoài workspace.
 
 | Thay đổi | Mở trước |
 | --- | --- |

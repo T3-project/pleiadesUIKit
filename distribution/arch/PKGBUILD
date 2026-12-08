@@ -1,7 +1,7 @@
 pkgname=pleiades-gallery
 pkgver=0.1.0
 pkgrel=1
-pkgdesc='Desktop workspace and UI showcase for the Pleiades SDK'
+pkgdesc='Desktop workspace and UI showcase for pleiadesUIKit'
 arch=('x86_64')
 license=('LicenseRef-Pleiades')
 options=('!debug')
