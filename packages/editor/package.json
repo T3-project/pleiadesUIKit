@@ -1,0 +1,24 @@
+{
+  "name": "@pleiades/editor",
+  "version": "0.1.0",
+  "description": "Optional DOM caret motion for text editors",
+  "type": "module",
+  "license": "UNLICENSED",
+  "files": [
+    "dist",
+    "*.json"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./styles.css": "./dist/styles.css"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  }
+}

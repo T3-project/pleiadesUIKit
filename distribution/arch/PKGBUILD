@@ -1,0 +1,17 @@
+pkgname=pleiades-gallery
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Desktop workspace and UI showcase for the Pleiades SDK'
+arch=('x86_64')
+license=('LicenseRef-Pleiades')
+options=('!debug')
+depends=('gtk3' 'webkit2gtk-4.1' 'glib2' 'cairo' 'gdk-pixbuf2' 'pango' 'libsoup3')
+source=('pleiades-gallery' 'dev.pleiades.gallery.desktop' 'dev.pleiades.gallery.png' 'LICENSE')
+sha256sums=('SKIP' 'SKIP' 'SKIP' 'SKIP')
+
+package() {
+  install -Dm755 "${srcdir}/pleiades-gallery" "${pkgdir}/usr/bin/pleiades-gallery"
+  install -Dm644 "${srcdir}/dev.pleiades.gallery.desktop" "${pkgdir}/usr/share/applications/dev.pleiades.gallery.desktop"
+  install -Dm644 "${srcdir}/dev.pleiades.gallery.png" "${pkgdir}/usr/share/icons/hicolor/128x128/apps/dev.pleiades.gallery.png"
+  install -Dm644 "${srcdir}/LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+}

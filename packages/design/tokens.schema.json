@@ -1,0 +1,312 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Pleiades design tokens",
+  "type": "object",
+  "required": [
+    "$schema",
+    "schemaVersion",
+    "colors",
+    "spacing",
+    "geometry",
+    "typography",
+    "density",
+    "motion"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "colors": {
+      "type": "object",
+      "required": [
+        "light",
+        "dark"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "light": {
+          "type": "object",
+          "required": [
+            "bg",
+            "surface",
+            "surfaceRaised",
+            "text",
+            "muted",
+            "border",
+            "controlBorder",
+            "accent",
+            "onAccent",
+            "focus",
+            "danger",
+            "hover",
+            "pressed"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "bg": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "surface": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "surfaceRaised": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "text": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "muted": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "border": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "controlBorder": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "accent": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "onAccent": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "focus": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "danger": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "hover": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "pressed": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            }
+          }
+        },
+        "dark": {
+          "type": "object",
+          "required": [
+            "bg",
+            "surface",
+            "surfaceRaised",
+            "text",
+            "muted",
+            "border",
+            "controlBorder",
+            "accent",
+            "onAccent",
+            "focus",
+            "danger",
+            "hover",
+            "pressed"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "bg": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "surface": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "surfaceRaised": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "text": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "muted": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "border": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "controlBorder": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "accent": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "onAccent": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "focus": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "danger": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "hover": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "pressed": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            }
+          }
+        }
+      }
+    },
+    "spacing": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "geometry": {
+      "type": "object",
+      "required": [
+        "windowRadius",
+        "controlRadius",
+        "panelRadius",
+        "borderWidth",
+        "headerHeight"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "windowRadius": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "controlRadius": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "panelRadius": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "borderWidth": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "headerHeight": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "typography": {
+      "type": "object",
+      "required": [
+        "fontFamily",
+        "monospace",
+        "fontSize",
+        "fontSecondary",
+        "fontWeight",
+        "editorFontWeight"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "fontFamily": {
+          "type": "string"
+        },
+        "monospace": {
+          "type": "string"
+        },
+        "fontSize": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fontSecondary": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fontWeight": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "editorFontWeight": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "density": {
+      "type": "object",
+      "required": [
+        "compact",
+        "comfortable"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "compact": {
+          "type": "object",
+          "required": [
+            "controlHeight"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "controlHeight": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "comfortable": {
+          "type": "object",
+          "required": [
+            "controlHeight"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "controlHeight": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "motion": {
+      "type": "object",
+      "required": [
+        "durationMs",
+        "caretDurationMs"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "durationMs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "caretDurationMs": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

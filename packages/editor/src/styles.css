@@ -1,0 +1,32 @@
+.p-smooth-caret-active { caret-color: transparent; }
+
+.p-smooth-caret {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2px;
+  border-radius: 1px;
+  z-index: 3;
+  background: var(--p-caret-color, var(--p-focus, currentColor));
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.p-smooth-caret[hidden] { display: none; }
+.p-smooth-caret[data-animate='true'] {
+  --p-caret-easing: cubic-bezier(.2, .75, .2, 1);
+  transition: transform var(--p-caret-duration, 150ms) var(--p-caret-easing),
+    height var(--p-caret-duration, 150ms) var(--p-caret-easing);
+}
+
+.p-smooth-caret[data-blinking='true'] {
+  /* Idle stops scheduling animation frames. The native caret does the blinking
+     after the short transition even when the user remains focused for hours. */
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .p-smooth-caret-active { caret-color: auto; }
+  .p-smooth-caret { display: none; }
+}

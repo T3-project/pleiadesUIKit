@@ -1,0 +1,10 @@
+# Changelog
+
+## 0.1.0 — local development
+
+- Khởi tạo SDK với năm npm package, crate Tauri, Gallery và template ứng dụng.
+- Thêm JSON tokens, theme Light/Dark/System và Compact/Comfortable, schema cùng migration v0.
+- Thêm watcher GIO xử lý thay thế tệp, đóng cửa sổ có guard, trạng thái và kích thước logical theo app.
+- Tách native GTK chrome, Fcitx preedit và smooth caret từ các sửa lỗi của Mộc Notes.
+- Cung cấp controls, overlay, danh sách ảo hóa, keyboard resize, zoom và các mẫu Notes, IDE, Canvas, Mail.
+- Thêm kiểm thử Vitest, Playwright, Rust và smoke Wayland, cấu hình CI, Renovate và công thức đóng gói Pacman cục bộ.

@@ -1,0 +1,9 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "automerge": false,
+  "packageRules": [
+    { "matchPackageNames": ["@tauri-apps/api", "@tauri-apps/cli", "tauri"], "groupName": "Tauri and native adapters" },
+    { "matchPackageNames": ["@pleiades/*", "pleiades-desktop"], "groupName": "Pleiades SDK" }
+  ]
+}

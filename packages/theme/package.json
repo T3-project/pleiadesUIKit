@@ -1,0 +1,33 @@
+{
+  "name": "@pleiades/theme",
+  "version": "0.1.0",
+  "description": "Shared theme runtime and React provider",
+  "type": "module",
+  "license": "UNLICENSED",
+  "files": [
+    "dist",
+    "*.json"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./tauri": {
+      "types": "./dist/tauri.d.ts",
+      "import": "./dist/tauri.js"
+    },
+    "./theme.schema.json": "./dist/theme.schema.json"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  },
+  "dependencies": {
+    "@pleiades/design": "0.1.0",
+    "@tauri-apps/api": "2.13.0"
+  }
+}

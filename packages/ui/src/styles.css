@@ -1,0 +1,49 @@
+@import './controls.css';
+@import './overlays.css';
+@import './layout.css';
+@import './collections.css';
+
+:where(.p-stack, .p-surface, .p-scroll-area, .p-interactive-surface) {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.p-stack { display: flex; }
+.p-text[data-tone='muted'] { color: var(--p-muted); }
+.p-text[data-tone='danger'] { color: var(--p-danger); }
+.p-text[data-size='small'] { font-size: var(--p-font-secondary); }
+.p-surface {
+  background: var(--p-surface);
+  border: var(--p-border-width) solid var(--p-border);
+  border-radius: var(--p-panel-radius);
+  color: var(--p-text);
+}
+.p-surface[data-raised] { background: var(--p-surface-raised); }
+.p-divider { flex: 0 0 var(--p-border-width); background: var(--p-border); }
+.p-divider[aria-orientation='horizontal'] { height: var(--p-border-width); }
+.p-divider[aria-orientation='vertical'] { align-self: stretch; width: var(--p-border-width); }
+.p-scroll-area { min-height: 0; overflow: auto; scrollbar-width: thin; }
+
+:where(.p-focus-ring, .p-button, .p-field, .p-choice-input, .p-switch, .p-slider, .p-interactive-surface,
+  .p-scroll-area, .p-menu-item, .p-popover, .p-tab, .p-tab-panel, .p-tree-item):focus-visible {
+  outline: 2px solid var(--p-focus);
+  outline-offset: 2px;
+}
+.p-scroll-area:focus-visible, .p-menu-item:focus-visible, .p-tree-item:focus-visible {
+  outline-offset: -2px;
+}
+
+.p-interactive-surface {
+  border: var(--p-border-width) solid transparent;
+  border-radius: var(--p-control-radius);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+.p-interactive-surface:hover:not(:disabled) { background: var(--p-hover); }
+.p-interactive-surface:active:not(:disabled) { background: var(--p-pressed); }
+.p-interactive-surface[aria-pressed='true'] {
+  background: var(--p-pressed);
+  border-color: var(--p-focus);
+}

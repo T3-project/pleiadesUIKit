@@ -1,0 +1,27 @@
+{
+  "name": "@pleiades/desktop",
+  "version": "0.1.0",
+  "description": "Tauri window frame, lifecycle and application zoom",
+  "type": "module",
+  "license": "UNLICENSED",
+  "files": [
+    "dist",
+    "*.json"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./styles.css": "./dist/styles.css"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "2.13.0"
+  }
+}

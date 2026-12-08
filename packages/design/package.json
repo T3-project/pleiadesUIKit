@@ -1,0 +1,22 @@
+{
+  "name": "@pleiades/design",
+  "version": "0.1.0",
+  "description": "Framework-independent design tokens and schema",
+  "type": "module",
+  "license": "UNLICENSED",
+  "files": [
+    "dist",
+    "*.json"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./tokens.json": "./tokens.json",
+    "./tokens.schema.json": "./tokens.schema.json"
+  }
+}

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Pleiades Gallery
+Comment=Explore Pleiades SDK components and desktop layouts
+Exec=pleiades-gallery
+Icon=dev.pleiades.gallery
+Terminal=false
+Categories=Development;

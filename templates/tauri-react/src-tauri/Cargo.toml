@@ -1,0 +1,18 @@
+[package]
+name = "pleiades-starter"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.90"
+publish = false
+
+[workspace]
+
+[build-dependencies]
+tauri-build = "~2.8.0"
+
+[dependencies]
+tauri = "~2.13.0"
+pleiades-desktop = "0.1.0"
+
+[features]
+custom-protocol = ["tauri/custom-protocol"]

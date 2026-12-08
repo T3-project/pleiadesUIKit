@@ -1,0 +1,31 @@
+{
+  "name": "pleiades-sdk",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.12.0" },
+  "workspaces": ["packages/*", "examples/gallery"],
+  "scripts": {
+    "tokens": "node scripts/generate-tokens.mjs",
+    "tokens:check": "node scripts/generate-tokens.mjs --check",
+    "build:sdk": "node scripts/build-sdk.mjs",
+    "build": "npm run build:sdk && npm run check && npm run build -w @pleiades/gallery",
+    "check": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "gallery:web": "npm run dev -w @pleiades/gallery --",
+    "gallery:tauri": "npm run tauri -w @pleiades/gallery --",
+    "pack:sdk": "npm run build:sdk && mkdir -p artifacts && npm pack --workspaces --workspace @pleiades/design --workspace @pleiades/theme --workspace @pleiades/ui --workspace @pleiades/desktop --workspace @pleiades/editor --pack-destination artifacts",
+    "create-app": "node scripts/create-app.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@types/node": "24.19.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "typescript": "7.0.2",
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
+  }
+}

@@ -1,0 +1,62 @@
+.p-tabs, .p-tab-panel { min-width: 0; min-height: 0; }
+.p-tab-list {
+  display: flex;
+  overflow: auto;
+  gap: var(--p-space-4);
+  border-block-end: var(--p-border-width) solid var(--p-border);
+  padding-inline: var(--p-space-4);
+}
+.p-tab {
+  color: var(--p-muted);
+  background: transparent;
+  border: 0;
+  border-block-end: 2px solid transparent;
+  min-height: var(--p-control-height);
+  padding-inline: var(--p-space-8);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.p-tab:focus-visible { outline-offset: -2px; }
+.p-tab[aria-selected='true'] { color: var(--p-text); border-block-end-color: var(--p-focus); }
+.p-tab:hover:not(:disabled) { color: var(--p-text); background: var(--p-hover); }
+.p-tab:disabled { opacity: .55; cursor: default; }
+
+.p-list, .p-breadcrumb ol, .p-tree, .p-tree ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.p-breadcrumb ol, .p-breadcrumb li { display: flex; gap: var(--p-space-6); flex-wrap: wrap; }
+.p-breadcrumb a, .p-breadcrumb li > span[aria-hidden] { color: var(--p-muted); }
+.p-breadcrumb a:hover { color: var(--p-text); }
+.p-breadcrumb a:focus-visible { outline: 2px solid var(--p-focus); }
+.p-list-item { padding: var(--p-space-6) var(--p-space-8); border-block-end: var(--p-border-width) solid var(--p-border); }
+.p-virtual-list { min-height: 0; }
+.p-virtual-spacer { position: relative; overflow-anchor: none; }
+.p-virtual-row { position: absolute; inset-inline: 0; box-sizing: border-box; }
+.p-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--p-space-8);
+  padding: var(--p-space-16);
+  text-align: center;
+}
+.p-empty-state p { margin: 0; color: var(--p-muted); }
+.p-tree ul { padding-inline-start: var(--p-space-16); }
+.p-tree-label {
+  display: flex;
+  align-items: center;
+  gap: var(--p-space-4);
+  min-height: var(--p-control-height);
+  border-radius: var(--p-control-radius);
+  cursor: pointer;
+}
+.p-tree-label:hover { background: var(--p-hover); }
+.p-tree-item[aria-selected='true'] > .p-tree-label { background: var(--p-pressed); }
+.p-tree-item:focus-visible { outline: none; }
+.p-tree-item:focus-visible > .p-tree-label { outline: 2px solid var(--p-focus); outline-offset: -2px; }
+.p-tree-marker { min-inline-size: var(--p-control-height); text-align: center; color: var(--p-muted); }
+.p-command-dialog .p-field { width: 100%; }
+.p-command-results { margin-block: var(--p-space-8) 0; max-height: min(300px, 45vh); overflow: auto; }

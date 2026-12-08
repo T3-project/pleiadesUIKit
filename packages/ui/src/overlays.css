@@ -1,0 +1,77 @@
+.p-dialog,
+.p-popup {
+  box-sizing: border-box;
+  border: var(--p-border-width) solid var(--p-border);
+  border-radius: var(--p-panel-radius);
+  background: var(--p-surface-raised);
+  color: var(--p-text);
+  font: inherit;
+}
+.p-dialog {
+  width: min(440px, calc(100vw - var(--p-space-32)));
+  max-height: calc(100vh - var(--p-space-32));
+  padding: var(--p-space-16);
+  overflow: auto;
+}
+.p-dialog::backdrop { background: rgb(0 0 0 / .46); }
+.p-dialog-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--p-space-8);
+  margin-bottom: var(--p-space-12);
+}
+.p-dialog-header h2 { font-size: 1.2em; margin: 0; }
+.p-dialog-description { color: var(--p-muted); margin: 0 0 var(--p-space-12); }
+.p-popup {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 100;
+  display: none;
+  margin: 0;
+  max-inline-size: calc(100vw - var(--p-space-16));
+  max-block-size: calc(100vh - var(--p-space-16));
+  padding: var(--p-space-4);
+  overflow: auto;
+}
+.p-popup[data-open] { display: block; }
+.p-popover { padding: var(--p-space-12); }
+.p-menu { min-inline-size: 10em; }
+.p-menu-item {
+  display: flex;
+  align-items: center;
+  inline-size: 100%;
+  min-height: var(--p-control-height);
+  text-align: start;
+  border: 0;
+  border-radius: var(--p-control-radius);
+  background: transparent;
+  cursor: pointer;
+  padding: var(--p-space-4) var(--p-space-8);
+}
+.p-menu-item:hover:not(:disabled), .p-menu-item:focus-visible, .p-menu-item[aria-selected='true'] {
+  background: var(--p-hover);
+}
+
+.p-tooltip-anchor { display: inline-flex; position: relative; }
+.p-tooltip {
+  position: absolute;
+  inset-block-start: calc(100% + var(--p-space-4));
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  inline-size: max-content;
+  max-inline-size: 20em;
+  z-index: 10;
+  padding: var(--p-space-4) var(--p-space-8);
+  border: var(--p-border-width) solid var(--p-border);
+  border-radius: var(--p-control-radius);
+  background: var(--p-surface-raised);
+  color: var(--p-text);
+  font-size: var(--p-font-secondary);
+  visibility: hidden;
+}
+/* Extend pointer hover across the gap into the tooltip. */
+.p-tooltip::before { content: ''; position: absolute; inset: calc(-1 * var(--p-space-4)) 0 100%; }
+.p-tooltip-anchor:not([data-dismissed]):is(:hover, :focus-within) .p-tooltip {
+  visibility: visible;
+}

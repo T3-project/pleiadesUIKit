@@ -1,0 +1,36 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "paths": {
+      "@pleiades/design": [
+        "./packages/design/src/index.ts"
+      ],
+      "@pleiades/theme": [
+        "./packages/theme/src/index.ts"
+      ],
+      "@pleiades/theme/tauri": [
+        "./packages/theme/src/tauri.ts"
+      ],
+      "@pleiades/ui": [
+        "./packages/ui/src/index.ts"
+      ],
+      "@pleiades/desktop": [
+        "./packages/desktop/src/index.ts"
+      ],
+      "@pleiades/editor": [
+        "./packages/editor/src/index.ts"
+      ]
+    },
+    "types": [
+      "node",
+      "vite/client"
+    ]
+  },
+  "include": [
+    "packages/*/src",
+    "examples/gallery/src",
+    "tests",
+    "*.config.ts"
+  ]
+}

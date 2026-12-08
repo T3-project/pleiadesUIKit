@@ -1,0 +1,17 @@
+{
+  "name": "@pleiades/gallery",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "vite", "build": "vite build", "tauri": "tauri" },
+  "dependencies": {
+    "@pleiades/desktop": "0.1.0",
+    "@pleiades/editor": "0.1.0",
+    "@pleiades/theme": "0.1.0",
+    "@pleiades/ui": "0.1.0",
+    "lucide-react": "0.468.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": { "@tauri-apps/cli": "2.13.0" }
+}
