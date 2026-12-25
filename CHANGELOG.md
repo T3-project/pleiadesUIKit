@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.2.0
+
+- [Thay đổi trong mã nguồn](https://github.com/T3-project/pleiadesUIKit/commit/ccb0c74d6a1a4b93a0f9d829daf2bdce36015a94).
+
 - Đổi tên dự án thành pleiadesUIKit.
 
 - Giảm chiều cao mặc định của title bar và header tích hợp xuống 37 px. Gallery và theme dùng chung có thể chỉnh chiều cao.
