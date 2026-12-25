@@ -288,7 +288,12 @@ export function WindowFrame({ children, onError, className = '', ...props }: Win
 
   const drag = useCallback((event: MouseEvent<HTMLElement>) => {
     if (!appWindow || event.button !== 0 || state.fullscreen) return;
-    if (event.target instanceof Element && event.target.closest(interactiveSelector)) return;
+    // Include controls inside open shadow roots, but ignore focusable ancestors
+    // outside the drag region and events that only bubbled through a React portal.
+    const path = event.nativeEvent.composedPath();
+    const region = path.indexOf(event.currentTarget);
+    if (region < 0 || path.slice(0, region + 1).some(node =>
+      node instanceof Element && node.matches(interactiveSelector))) return;
     event.preventDefault();
     if (event.detail === 2) toggleMaximize();
     else if (event.detail === 1) perform(() => appWindow.startDragging(), 'Could not move the window');

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Sửa vùng kéo titlebar khi phần bao ngoài nhận focus. Nhấn nút trong Shadow DOM mở không còn kéo hoặc phóng to cửa sổ.
+
 ## 0.2.0
 
 - [Thay đổi trong mã nguồn](https://github.com/T3-project/pleiadesUIKit/commit/ccb0c74d6a1a4b93a0f9d829daf2bdce36015a94).

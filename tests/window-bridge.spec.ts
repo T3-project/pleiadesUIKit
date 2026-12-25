@@ -158,6 +158,10 @@ test('window chrome responds to native state and sends scoped window commands', 
   const icon = close.locator('.p-window-icon');
   const heading = page.getByRole('heading', { name: 'Buttons', exact: true });
   const styleColor = (node: Element) => getComputedStyle(node).color;
+  // Wait for the initial theme transition before recording the focused color.
+  await titlebar.evaluate(async bar => {
+    await Promise.allSettled(bar.getAnimations().map(animation => animation.finished));
+  });
   const activeText = await title.evaluate(styleColor);
   const activeIcon = await icon.evaluate(styleColor);
   const contentText = await heading.evaluate(styleColor);
@@ -193,7 +197,26 @@ test('window chrome responds to native state and sends scoped window commands', 
     .some(call => call.command === 'plugin:window|minimize'))).toBe(true);
   expect(await page.evaluate(() => window.pleiadesWindowMock.calls
     .some(call => call.command === 'plugin:window|start_dragging'))).toBe(false);
+  // When a titlebar hosts a web component the event target is the host,
+  // but the original button still owns both clicks inside its shadow tree.
+  const buttonPresses = await titlebar.locator('.p-header-main').evaluate(slot => {
+    const host = document.createElement('span');
+    const button = document.createElement('button');
+    host.attachShadow({ mode: 'open' }).append(button);
+    slot.append(host);
+    const allowed = [1, 2].map(detail => button.dispatchEvent(new MouseEvent('mousedown', {
+      bubbles: true, cancelable: true, composed: true, button: 0, detail,
+    })));
+    host.remove();
+    return allowed;
+  });
+  expect(buttonPresses).toEqual([true, true]);
+  expect(await page.evaluate(() => window.pleiadesWindowMock.calls.some(call =>
+    call.command === 'plugin:window|start_dragging' || call.command === 'plugin:window|toggle_maximize'))).toBe(false);
+  // A focusable app container outside the titlebar must not block dragging.
+  await frame.evaluate(node => node.setAttribute('tabindex', '-1'));
   await page.locator('.p-header-main').dispatchEvent('mousedown', { button: 0, detail: 1 });
+  await frame.evaluate(node => node.removeAttribute('tabindex'));
   await page.locator('.p-window-resize-handle[data-direction="SouthEast"]')
     .dispatchEvent('mousedown', { button: 0, detail: 1 });
   expect(await page.evaluate(() => window.pleiadesWindowMock.calls
