@@ -1,4 +1,4 @@
-# Local Pacman repository
+# Build the Gallery locally on Arch Linux
 
 Build Gallery with `npm run gallery:tauri -- build --no-bundle`. Work in a fresh
 directory outside this checkout. Copy the release executable from
@@ -7,13 +7,6 @@ directory, the SDK `LICENSE`, and the Gallery's 128px icon as
 `dev.pleiades.gallery.png`.
 
 Run `makepkg` on Arch as a regular user. The recipe consumes locally built
-files. Before distributing elsewhere, replace the local source checksums with
-the checksums for the files you publish and sign your packages and repository
-database. An authorized release can upload the bundle and package to GitHub
-Releases and serve the Pacman database via a custom repository.
-
-```sh
-repo-add pleiades.db.tar.gz pleiades-gallery-0.1.0-1-x86_64.pkg.tar.zst
-```
-
-Follow your Pacman repository signing policy when adding its server entry.
+files. This recipe is for local verification. Public Arch releases belong in the
+[T3 repository](https://github.com/T3-project/packages). Keep signing keys
+and repository indexes there. Use checksums for all published sources.

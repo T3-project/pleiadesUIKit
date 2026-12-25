@@ -2,6 +2,10 @@
 
 pleiadesUIKit cung cấp design tokens, theme dùng chung và các thành phần React cho ứng dụng desktop Tauri 2. Gallery là ứng dụng desktop dùng SDK qua các package `@pleiades/*`. Mỗi ứng dụng có thể phát hành và nâng cấp dependency theo phiên bản riêng.
 
+[Pleiades Core](core/README.md) quy định hình học và hành vi cửa sổ. Bộ package React, Tauri và plugin Rust hiện tại là **Balanced SDK**. Các Tier khác có thể dùng cùng thông số mà không cần React.
+
+Mã SDK thuộc T3 được phát hành theo [Apache-2.0](LICENSE). Tài sản và thư viện bên thứ ba giữ giấy phép riêng. Xem [hướng dẫn đóng góp](CONTRIBUTING.md) và [báo cáo bảo mật](SECURITY.md).
+
 ## Chạy Gallery
 
 Môi trường đã kiểm tra dùng Arch Linux x86_64, GNOME 51.2 Wayland, GTK 3.24.52, WebKitGTK 2.54.4, Node 26.14 và Rust 1.100. Node từ 22.12 và WebKitGTK 4.1 từ 2.40 phù hợp với các API dùng trong dự án. Dùng Rust stable đủ mới cho lockfile.

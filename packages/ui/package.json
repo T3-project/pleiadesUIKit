@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "Accessible React controls and desktop layouts",
   "type": "module",
-  "license": "UNLICENSED",
+  "license": "Apache-2.0",
   "files": [
     "dist",
     "*.json"
