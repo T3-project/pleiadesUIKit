@@ -44,3 +44,22 @@ test('larger row typography preserves the first visible virtual record', async (
   await page.getByRole('slider', { name: 'UI line height', exact: true }).press('End');
   await expect(record).toBeInViewport();
 });
+
+test('a range retains its new value before the next typography frame', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('summary').filter({ hasText: 'Typography' }).click();
+  const slider = page.getByRole('slider', { name: 'Editor font size', exact: true });
+  const positions = await slider.evaluate((element) => {
+    const range = element as HTMLInputElement;
+    const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+    // Dispatch both inputs in the same task, before requestAnimationFrame can run.
+    const change = (size: number) => {
+      setValue.call(range, String(size));
+      range.dispatchEvent(new Event('input', { bubbles: true }));
+      return range.valueAsNumber;
+    };
+    return [change(10), change(range.valueAsNumber + 1)];
+  });
+  expect(positions).toEqual([10, 11]);
+  await expect(slider).toHaveValue('11');
+});

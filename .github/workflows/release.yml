@@ -1,0 +1,98 @@
+name: Balanced SDK
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: balanced-${{ github.event_name == 'push' && 'release' || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.next.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 -B scripts/test_release.py
+      - id: next
+        run: python3 -B scripts/release.py plan >> "$GITHUB_OUTPUT"
+  checks:
+    needs: plan
+    uses: ./.github/workflows/ci.yml
+    with:
+      version: ${{ needs.plan.outputs.version }}
+  package:
+    needs: [plan, checks]
+    if: needs.plan.outputs.version != ''
+    runs-on: ubuntu-24.04
+    env:
+      VERSION: ${{ needs.plan.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - run: python3 -B scripts/release.py stamp "$VERSION"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: '*-sdk'
+          merge-multiple: true
+          path: bundle
+      - run: python3 -B scripts/release.py bundle "$VERSION"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: balanced-release
+          path: bundle/
+          overwrite: true
+          if-no-files-found: error
+  publish:
+    needs: [plan, package]
+    if: >-
+      github.repository == 'T3-project/pleiadesUIKit' &&
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.plan.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+      - run: python3 -B scripts/release.py stamp "$VERSION"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: balanced-release
+          path: bundle
+      - name: Publish verified commit and version once
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          (cd bundle && sha256sum -c SHA256SUMS)
+          commit=$(git rev-parse HEAD)
+          tag="v$VERSION"
+          test "$(jq -r .commit bundle/release-manifest.json)" = "$commit"
+          main=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          if [[ $main == "$GITHUB_SHA" ]]; then
+            git push --atomic origin HEAD:refs/heads/main "HEAD:refs/tags/$tag"
+          elif [[ $main != "$commit" ]]; then
+            echo "Superseded build" >&2
+            exit 1
+          fi
+          test "$(git ls-remote origin "refs/tags/$tag" | cut -f1)" = "$commit"
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" bundle/* --verify-tag --title "Pleiades Balanced $VERSION" --notes-file CHANGELOG.md
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" | python3 -B scripts/release.py verify "$VERSION"
