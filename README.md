@@ -19,6 +19,8 @@ npm run gallery:tauri -- dev
 
 ## Tạo ứng dụng độc lập
 
+Xem [khởi tạo từ GitHub Releases](MIGRATION.md) để dùng gói công khai và ghim Rust cùng phiên bản. Để thử thay đổi đang phát triển trên máy, dùng mẫu cục bộ.
+
 ```sh
 npm ci
 npm run pack:sdk
@@ -28,7 +30,7 @@ npm ci
 npm run tauri -- dev
 ```
 
-Mẫu cài UI từ tarball và dùng Cargo patch cục bộ cho crate native. Khi registry có bản phát hành, tạo ứng dụng bằng cùng lệnh với đích mới và bỏ `--local`, sau đó chạy `npm install`. Mẫu có cửa sổ, ứng dụng zoom, shared theme và một bản nháp lưu khi đóng.
+Mẫu cài UI từ tarball và dùng Cargo patch cục bộ cho crate native. Mẫu có cửa sổ, thu phóng, shared theme và một bản nháp lưu khi đóng.
 
 ## Package
 

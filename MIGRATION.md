@@ -1,31 +1,60 @@
-# Tích hợp và migration
+# Dùng Pleiades trong ứng dụng riêng
 
-## Ứng dụng bên ngoài repo
+## Khởi tạo từ bản phát hành công khai
 
-Đóng gói bằng `npm run pack:sdk`. Trong repo ứng dụng khai báo các package cần dùng theo phiên bản. Giai đoạn phát triển cục bộ, có thể cài tarball với đường dẫn và lưu lockfile.
+Mỗi ứng dụng dùng một repo độc lập. Bốn gói npm của mẫu đến từ [GitHub Releases](https://github.com/T3-project/pleiadesUIKit/releases). Crate Rust ghim đúng commit của tag. Chạy Bash ở thư mục gốc SDK, dùng Node, npm, Git, Python 3.11+, Cargo và gh. Chọn một đường dẫn chưa tồn tại. Đọc [quy trình phát hành](docs/RELEASE.md) và đối chiếu tag với manifest, SHA256SUMS và lượt phát hành trước khi dùng trong sản phẩm.
 
-```sh
-npm install /path/to/pleiadesUIKit/artifacts/pleiades-design-0.1.0.tgz \
-  /path/to/pleiadesUIKit/artifacts/pleiades-theme-0.1.0.tgz \
-  /path/to/pleiadesUIKit/artifacts/pleiades-ui-0.1.0.tgz \
-  /path/to/pleiadesUIKit/artifacts/pleiades-desktop-0.1.0.tgz
+```bash
+set -euo pipefail
+tag=v$(node -p 'require("./package.json").version')
+repo=T3-project/pleiadesUIKit
+rev=$(gh api "repos/$repo/commits/$tag" --jq .sha)
+base="https://github.com/$repo/releases/download/$tag"
+node scripts/create-app.mjs ../my-editor
+cd ../my-editor
+printf 'allow-remote=root\n' > .npmrc
+npm install --ignore-scripts --save-exact \
+  "$base/pleiades-design-${tag#v}.tgz" "$base/pleiades-theme-${tag#v}.tgz" \
+  "$base/pleiades-ui-${tag#v}.tgz" "$base/pleiades-desktop-${tag#v}.tgz"
+
+python3 -B - "$rev" "${tag#v}" <<'PY'
+from pathlib import Path
+import re, sys
+rev, version = sys.argv[1:]
+if not re.fullmatch("[a-f0-9]{40}", rev):
+    raise SystemExit("Unexpected revision")
+path = Path("src-tauri/Cargo.toml")
+old = f'pleiades-desktop = "{version}"'
+new = f'pleiades-desktop = {{ git = "https://github.com/T3-project/pleiadesUIKit", rev = "{rev}", version = "={version}" }}'
+text = path.read_text()
+if text.count(old) != 1:
+    raise SystemExit("Template and SDK versions differ")
+path.write_text(text.replace(old, new))
+PY
+npm ci --ignore-scripts
+npm run build
+cargo generate-lockfile --manifest-path src-tauri/Cargo.toml
 ```
 
-Dùng `@pleiades/editor` khi cần caret. Mẫu `npm run create-app -- ../my-app --local` cung cấp lockfile với đúng tarball và Cargo patch. Mẫu đã được kiểm tra bằng `npm ci` và `npm run build` bên ngoài workspace. Khi cài từ registry riêng, chỉnh npm registry cho scope và Cargo source theo quy trình của nhóm.
+Kiểm tra URL và integrity của bốn gói trong package-lock.json, đối chiếu nguồn Git trong src-tauri/Cargo.lock. Commit cả hai lockfile và .npmrc. npm 12 cần cho phép URL của dependency trực tiếp. Chạy `npm run tauri -- dev` khi đã có thư viện hệ thống. Dùng `@pleiades/editor` nếu cần caret.
 
-Trong Rust thêm `pleiades-desktop = "0.1.0"` vào dependencies và `.plugin(pleiades_desktop::init())` vào Tauri Builder. Copy Tauri config và capability hẹp từ template, đổi tên ứng dụng, identifier và label. Với source cục bộ, patch crate ở Cargo config. Giữ `core:window:allow-close`, dùng `useBeforeClose` trong cây `WindowFrame` để flush. Xem cấu hình hoàn chỉnh ở [template](templates/tauri-react).
+## Phát triển SDK cục bộ
 
-## Chuyển Mộc Notes trên working copy
+Chạy `npm ci`, `npm run pack:sdk` rồi `npm run create-app -- ../my-app --local` để thử thay đổi chưa phát hành. Mẫu ghi lockfile trỏ vào tarball và Cargo patch trỏ vào thư mục SDK của máy đó. Kiểm tra `npm ci` và `npm run build` trong ứng dụng mẫu. Chuyển sang dependency công khai trước khi chia sẻ. Với dự án cũ, gỡ patch cục bộ sau khi chuyển sang nguồn Git đã ghim.
 
-1. Giữ nguyên identifier của Notes và sao lưu dữ liệu trước thử nghiệm migration. Giữ SQLite, save queue, export/import, schema editor và Tiptap ở Notes.
-2. Đăng ký plugin Rust và chuyển từng permission sang các permission của template. Giữ permission gắn với tính năng Notes. Gỡ đăng ký chrome và IME cũ khi plugin đã sở hữu chúng, để tránh cài cùng adapter hai lần.
-3. Thay frame và nút cửa sổ bằng `WindowFrame`, `HeaderBar` và `WindowControls`. Lắp toolbar vào slots và giữ hành vi thu gọn cột của Notes.
-4. Chuyển zoom và bảo vệ đóng cửa sổ sang hook SDK. Đọc preference cũ bằng `normalizeZoom`, chuyển sang key zoom mới trong working copy, rồi đăng ký `useBeforeClose(() => saveQueue.flush())`. Bảo vệ browser unload theo nhu cầu của app.
-5. Bọc UI bằng `ThemeProvider` và `tauriThemeSource()`. Migrate lựa chọn Light/Dark cũ thành app override nếu người dùng đã chọn. Dùng `SplitView` với kích thước hiện có. Chuyển token và control từng nhóm để kiểm tra hồi quy.
-6. Tích hợp caret tùy chọn cho Tiptap qua `CaretAdapter`. Cho phép lấy tọa độ model khi selection đồng bộ. Nếu đang composition, SDK lấy tọa độ DOM. Chạy lại flow Việt, focus-out, zoom và resize trên máy đích.
+## Đưa ứng dụng vào chuỗi cập nhật
 
-Migration này là hướng dẫn tích hợp, chưa được chạy trên working copy Notes.
+1. Thêm app vào [registry T3](https://github.com/T3-project/packages/blob/main/docs/ADDING_APPLICATION.md) với đúng repository_id và tier balanced. Khai báo các nền tảng và kênh thực tế.
+2. Cài workflow update-sdk.yml trên main của app. Tham khảo [Notes](https://github.com/T3-project/rs_notes/blob/main/.github/workflows/update-sdk.yml) và [bộ kiểm tra phiên bản](https://github.com/T3-project/rs_notes/blob/main/.github/scripts/update_sdk.py). Thay ID, tên dự án, danh sách manifest, tác vụ đóng gói và kiểm thử cho từng app.
+3. Thiết lập [GitHub App và OIDC](https://github.com/T3-project/packages/blob/main/docs/AUTOMATION.md). Kiểm tra ứng dụng chỉ nhận sự kiện đúng Tier, không mở PR khi cùng phiên bản, giữ bản hiện hành khi CI không đạt và có thể thử lại.
+4. Phát hành app sau merge. Trong notify-packages.yml gửi ID của app sau khi phát hành thành công. Đối chiếu gói Arch đã ký trên kho T3, liên kết các bộ cài khác và trạng thái từng app qua fleet.py.
 
-## Phiên bản và cập nhật
+## Ví dụ chuyển rs_notes
 
-Shared theme thay đổi trong lúc chạy. SDK logic thay đổi khi app cập nhật version, chạy test và build lại. Dùng SemVer và ghi rõ thay đổi ảnh hưởng consumer trong CHANGELOG. Trong 0.x, minor có thể đổi API. Duy trì đường chuyển đổi qua ít nhất một minor khi có thể và ghi phiên bản xóa dự kiến. Renovate mở PR frontend/native theo nhóm và giữ automerge tắt. Dùng CI artifacts để kiểm tra tarball/crate và gói Gallery trước khi phát hành.
+Notes giữ identifier dev.moc.notes, SQLite cũ, thư mục Markdown, hàng đợi lưu, xuất nhập và Tiptap. Người dùng có thể sao lưu trước khi nâng cấp mà không cần đổi thư mục dữ liệu.
+
+- Plugin Rust xử lý GTK CSD, trạng thái cửa sổ, IME và đóng cửa sổ. Gỡ adapter cũ để tránh đăng ký hai lần. Giữ capability đúng cửa sổ main và CSP cũ.
+- WindowFrame, WindowControls và WindowDragRegion dùng SDK. App vẫn chọn vị trí ô tìm kiếm, thanh công cụ và dịch nhãn. Bố cục nút dựa vào môi trường desktop.
+- Đặt useBeforeClose bên trong WindowFrame. Đợi ghi xong, trả false khi lỗi hoặc còn thay đổi chưa ghi. Không cấp quyền destroy cho frontend.
+- useAppZoom nhận giá trị cũ từ preference của Notes. Các thành phần giữ vị trí caret và menu lắng nghe pleiades:app-zoom.
+- Theme, kích thước cột và SmoothCaret tích hợp Tiptap vẫn thuộc Notes. Đối chiếu nhập tiếng Việt, focus, thu phóng và resize trước khi chuyển thêm phần này.
