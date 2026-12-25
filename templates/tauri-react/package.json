@@ -13,9 +13,9 @@
     "tauri": "tauri"
   },
   "dependencies": {
-    "@pleiades/desktop": "0.2.0",
-    "@pleiades/theme": "0.2.0",
-    "@pleiades/ui": "0.2.0",
+    "@pleiades/desktop": "0.2.1",
+    "@pleiades/theme": "0.2.1",
+    "@pleiades/ui": "0.2.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

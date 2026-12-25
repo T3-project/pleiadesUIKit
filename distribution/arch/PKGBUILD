@@ -1,5 +1,5 @@
 pkgname=pleiades-gallery
-pkgver=0.2.0
+pkgver=0.2.1
 pkgrel=1
 pkgdesc='Desktop workspace and UI showcase for pleiadesUIKit'
 arch=('x86_64')

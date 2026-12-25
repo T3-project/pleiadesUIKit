@@ -1,6 +1,6 @@
 {
   "name": "@pleiades/gallery",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,10 +9,10 @@
     "tauri": "tauri"
   },
   "dependencies": {
-    "@pleiades/desktop": "0.2.0",
-    "@pleiades/editor": "0.2.0",
-    "@pleiades/theme": "0.2.0",
-    "@pleiades/ui": "0.2.0",
+    "@pleiades/desktop": "0.2.1",
+    "@pleiades/editor": "0.2.1",
+    "@pleiades/theme": "0.2.1",
+    "@pleiades/ui": "0.2.1",
     "lucide-react": "0.468.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
