@@ -13,3 +13,9 @@ Các job tạo cùng commit phiên bản từ cùng mã nguồn. CI kiểm tra m
 Job publish kiểm tra main chưa đổi rồi đẩy commit phiên bản và tag cùng một thao tác Git atomic. GITHUB_TOKEN chỉ có quyền contents write tại job này. Giữ chính sách main và tag tương thích với bước đó. Nếu main đã tiến, để lượt mới xử lý. Không force push để khắc phục.
 
 Sau phát hành, đối chiếu tag, commit trong manifest và chín digest trên GitHub Releases. Với lỗi sau khi đẩy tag nhưng trước khi tạo Release, kiểm tra main còn ở commit phiên bản và chạy lại job publish của cùng lượt khi artifact còn tồn tại. Không thay nội dung một phiên bản đã công bố. Nếu đã có bản lỗi, sửa mã và phát hành phiên bản kế tiếp.
+
+## Thông báo ứng dụng
+
+Sau push thành công, workflow Notify Balanced consumers đối chiếu commit cha của tag mới nhất với SHA của lượt phát hành. Nếu khớp, lấy các mục đang bật, không tạm dừng và dùng Balanced từ config/applications.json trong T3-project/packages. Mỗi job xác minh ID, yêu cầu token GitHub App chỉ có quyền Actions write cho một ứng dụng và kích hoạt update-sdk.yml trên main của app đó. Lỗi của một app không hủy các app khác.
+
+Thiết lập biến T3_APP_CLIENT_ID và chính sách OIDC cho workflow notify-consumers.yml trên main. Chỉ cấp quyền cho ứng dụng đã đăng ký. Có thể chạy thủ công trên main để gửi lại thông báo mới nhất khi thêm ứng dụng hoặc phục hồi sau gián đoạn. Ứng dụng phải tự kiểm tra tag, manifest và digest.
