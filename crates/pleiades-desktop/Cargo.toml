@@ -4,7 +4,8 @@ version = "0.1.0"
 description = "Tauri plugin for Pleiades window chrome, close coordination and shared themes"
 edition = "2021"
 rust-version = "1.90"
-license-file = "LICENSE"
+license = "Apache-2.0"
+repository = "https://github.com/T3-project/pleiadesUIKit"
 links = "tauri-plugin-pleiades-desktop"
 include = ["Cargo.toml", "build.rs", "src/**", "permissions/**", "README.md", "LICENSE"]
 
