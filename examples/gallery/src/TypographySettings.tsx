@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useState } from 'react';
 import { getSystemFonts } from '@pleiades/desktop';
 import type { SystemFont } from '@pleiades/desktop';
 import { isFontFamily, useTheme } from '@pleiades/theme';
@@ -15,9 +15,17 @@ export function SettingRange({ label, value, min, max, step = 1, unit = '', disa
   disabled?: boolean;
   onValue: (value: number) => void;
 }) {
-  return <label className="setting">{label} <output>{value}{unit}</output>
-    <Slider aria-label={label} min={min} max={max} step={step} value={value} disabled={disabled}
-      onChange={event => onValue(event.target.valueAsNumber)} />
+  // Theme changes are batched per frame. Keep the input synchronous so React
+  // does not restore the previous slider position between two key presses.
+  const [position, setPosition] = useState(value);
+  useLayoutEffect(() => setPosition(value), [value]);
+  return <label className="setting">{label} <output>{position}{unit}</output>
+    <Slider aria-label={label} min={min} max={max} step={step} value={position} disabled={disabled}
+      onChange={event => {
+        const next = event.target.valueAsNumber;
+        setPosition(next);
+        onValue(next);
+      }} />
   </label>;
 }
 
