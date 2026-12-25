@@ -1,6 +1,6 @@
 [workspace]
 members = ["crates/pleiades-desktop", "examples/gallery/src-tauri"]
-exclude = ["templates/tauri-react/src-tauri"]
+exclude = ["crates/pleiades-lightweight", "templates/tauri-react/src-tauri"]
 resolver = "2"
 
 [profile.dev]

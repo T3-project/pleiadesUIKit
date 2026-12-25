@@ -1,0 +1,133 @@
+export global Theme {
+    in property <bool> dark: false;
+    out property <color> surface: dark ? #27272b : #fafafa;
+    out property <color> paper: dark ? #323236 : #ffffff;
+    out property <color> muted: dark ? #202023 : #f2f2f3;
+    out property <color> ink: dark ? #f5f5f6 : #303035;
+    out property <color> edge: dark ? #48484b : #dedee1;
+    out property <color> key: dark ? #404045 : #e6e6e8;
+    out property <color> strong: dark ? #535359 : #d4d4d7;
+    in property <color> accent: #226fd0;
+}
+
+export component Action inherits Rectangle {
+    in property <string> label;
+    in property <string> name: label;
+    in property <bool> enabled: true;
+    in property <color> fill: Theme.key;
+    in property <color> ink: Theme.ink;
+    in property <length> size: 16px;
+    in property <int> weight: 400;
+    callback triggered;
+    accessible-role: button;
+    accessible-label: name;
+    accessible-enabled: enabled;
+    accessible-action-default => { if (enabled) { triggered(); } }
+    forward-focus: focus;
+    focus := FocusScope {
+        enabled: root.enabled;
+        key-pressed(event) => {
+            if (event.text == Key.Return || event.text == " ") { root.triggered(); return accept; }
+            return reject;
+        }
+    }
+    border-radius: Core.windowRadius;
+    border-width: focus.has-focus ? 2px : 0px;
+    border-color: Theme.accent;
+    opacity: enabled ? 1 : 0.38;
+    background: mouse.pressed ? fill.darker(0.16) : mouse.has-hover && enabled ? (fill == transparent ? Theme.key : fill.darker(0.07)) : fill;
+    Text {
+        text: root.label; color: root.ink; font-size: root.size; font-weight: root.weight;
+        horizontal-alignment: center; vertical-alignment: center; overflow: elide;
+    }
+    mouse := TouchArea {
+        enabled: root.enabled;
+        clicked => { root.triggered(); }
+    }
+}
+
+export component DesktopWindow inherits Window {
+    in property <bool> dark: false;
+    in property <bool> controls-left: false;
+    in property <bool> tiled: false;
+    in property <bool> active: true;
+    in property <bool> floating: !self.maximized && !self.full-screen && !tiled;
+    in property <length> header-height: 46px;
+    in property <string> heading: self.title;
+    in property <bool> can-back: true;
+    in property <bool> can-forward: true;
+    callback back;
+    callback forward;
+    callback menu;
+    callback choose;
+    no-frame: true;
+    resize-border-width: Core.resizeEdge;
+    background: transparent;
+    changed dark => { Theme.dark = dark; }
+    frame := Rectangle {
+        border-radius: root.floating ? Core.windowRadius : 0px;
+        background: Theme.surface;
+        drop-shadow-blur: root.floating ? Core.s0blur : 0px;
+        drop-shadow-offset-y: Core.s0y;
+        drop-shadow-color: #000.with-alpha(root.active ? Core.s0active : Core.s0backdrop);
+        Rectangle {
+            border-radius: parent.border-radius;
+            background: Theme.surface;
+            drop-shadow-blur: root.floating ? Core.s1blur : 0px;
+            drop-shadow-offset-y: Core.s1y;
+            drop-shadow-color: #000.with-alpha(root.active ? Core.s1active : Core.s1backdrop);
+        }
+        VerticalLayout {
+            padding: root.floating ? Core.borderWidth : 0px;
+            bar := Rectangle {
+                height: max(Core.headerHeight, root.header-height);
+                background: Theme.paper;
+                border-top-left-radius: frame.border-radius;
+                border-top-right-radius: frame.border-radius;
+                WindowMoveArea {
+                    TouchArea { double-clicked => { root.maximized = !root.maximized; } }
+                }
+                HorizontalLayout {
+                    padding-left: Core.titlebarPadding; padding-right: Core.titlebarPadding;
+                    spacing: Core.titlebarGap; alignment: center;
+                    Rectangle {
+                        width: 72px;
+                        HorizontalLayout {
+                            spacing: Core.compactGap;
+                            Action { label: root.controls-left ? "×" : "↶"; name: root.controls-left ? "Close" : "Undo";
+                                size: 20px; enabled: root.controls-left || root.can-back; fill: transparent;
+                                triggered => { if (root.controls-left) { root.close(); } else { root.back(); } } }
+                            Action { label: root.controls-left ? "☰" : "↷"; name: root.controls-left ? "Menu" : "Redo";
+                                size: 19px; enabled: root.controls-left || root.can-forward; fill: transparent;
+                                triggered => { if (root.controls-left) { root.menu(); } else { root.forward(); } } }
+                        }
+                    }
+                    Rectangle { horizontal-stretch: 1; }
+                    Action { width: 144px; label: root.heading + "  ▾"; name: root.heading;
+                        weight: 700; size: 15px; fill: transparent; triggered => { root.choose(); } }
+                    Rectangle { horizontal-stretch: 1; }
+                    Rectangle {
+                        width: 72px;
+                        HorizontalLayout {
+                            spacing: Core.compactGap;
+                            Action { label: root.controls-left ? "↶" : "☰"; name: root.controls-left ? "Undo" : "Menu";
+                                size: 18px; enabled: !root.controls-left || root.can-back; fill: transparent;
+                                triggered => { if (root.controls-left) { root.back(); } else { root.menu(); } } }
+                            Rectangle {
+                                width: 32px;
+                                Action { width: Core.windowControlSize; height: self.width; border-radius: self.width / 2;
+                                    label: root.controls-left ? "↷" : "×"; name: root.controls-left ? "Redo" : "Close";
+                                    size: Core.windowControlIconSize + 5px; weight: 700; enabled: !root.controls-left || root.can-forward;
+                                    fill: root.controls-left ? transparent : Theme.key;
+                                    triggered => { if (root.controls-left) { root.forward(); } else { root.close(); } } }
+                            }
+                        }
+                    }
+                }
+            }
+            Rectangle { height: Core.borderWidth; background: Theme.edge; }
+            Rectangle { vertical-stretch: 1; @children }
+        }
+        Rectangle { border-radius: parent.border-radius; border-width: root.floating ? Core.borderWidth : 0px; border-color: Theme.edge; }
+    }
+}
