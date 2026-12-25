@@ -1,0 +1,17 @@
+.p-window-icon::before, .p-window-icon::after { content: ''; position: absolute; box-sizing: border-box; }
+.p-window-icon[data-icon='minimize']::before {
+  inset: 50% 1px auto;
+  height: 1.5px;
+  transform: translateY(-50%);
+  background: currentColor;
+}
+.p-window-icon[data-icon='maximize']::before { inset: 1px; border: 1.5px solid currentColor; border-radius: 1px; }
+.p-window-icon[data-icon='restore']::before { inset: 3px 2px 1px 0; border: 1.5px solid currentColor; border-radius: 1px; }
+.p-window-icon[data-icon='restore']::after { inset: 0 0 4px 3px; border-block-start: 1.5px solid; border-inline-end: 1.5px solid; border-radius: 1px; }
+.p-window-icon[data-icon='close']::before, .p-window-icon[data-icon='close']::after {
+  inset: 50% 0 auto;
+  height: 1.5px;
+  background: currentColor;
+  transform: translateY(-50%) rotate(45deg);
+}
+.p-window-icon[data-icon='close']::after { transform: translateY(-50%) rotate(-45deg); }

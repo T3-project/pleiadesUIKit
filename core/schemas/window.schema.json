@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Pleiades window metrics in logical pixels",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "geometry",
+    "titlebar",
+    "controls",
+    "shadow"
+  ],
+  "properties": {
+    "geometry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "windowRadius",
+        "borderWidth",
+        "resizeEdge",
+        "resizeCorner",
+        "decorationMargin"
+      ],
+      "properties": {
+        "windowRadius": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 256
+        },
+        "borderWidth": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 256
+        },
+        "resizeEdge": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 256
+        },
+        "resizeCorner": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 256
+        },
+        "decorationMargin": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 256
+        }
+      }
+    },
+    "titlebar": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "headerHeight",
+        "titlebarPadding",
+        "titlebarGap"
+      ],
+      "properties": {
+        "headerHeight": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 256
+        },
+        "titlebarPadding": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 256
+        },
+        "titlebarGap": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 256
+        }
+      }
+    },
+    "controls": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "windowControlSize",
+        "windowControlIconSize",
+        "gap",
+        "compactGap"
+      ],
+      "properties": {
+        "windowControlSize": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 256
+        },
+        "windowControlIconSize": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 256
+        },
+        "gap": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 256
+        },
+        "compactGap": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 256
+        }
+      }
+    },
+    "shadow": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "y",
+          "blur",
+          "active",
+          "backdrop"
+        ],
+        "properties": {
+          "y": {
+            "type": "integer",
+            "minimum": -64,
+            "maximum": 64
+          },
+          "blur": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 128
+          },
+          "active": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "backdrop": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      }
+    }
+  }
+}

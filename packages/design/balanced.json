@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "colors": {
+    "light": {
+      "bg": "#e9ecf1",
+      "surface": "#f9fafc",
+      "surfaceRaised": "#ffffff",
+      "text": "#202532",
+      "muted": "#525d71",
+      "border": "#d6dbe4",
+      "controlBorder": "#848e9f",
+      "accent": "#3159bd",
+      "onAccent": "#ffffff",
+      "focus": "#3159bd",
+      "danger": "#a72335",
+      "hover": "#e7ecf5",
+      "pressed": "#d9e2f4"
+    },
+    "dark": {
+      "bg": "#181b22",
+      "surface": "#20242d",
+      "surfaceRaised": "#282e3a",
+      "text": "#eef1f7",
+      "muted": "#aeb8cc",
+      "border": "#363e4d",
+      "controlBorder": "#68748a",
+      "accent": "#9cb6ff",
+      "onAccent": "#202532",
+      "focus": "#a0baff",
+      "danger": "#ff9fae",
+      "hover": "#30384a",
+      "pressed": "#394764"
+    }
+  },
+  "modernColors": {
+    "light": {
+      "bg": "#efeff1",
+      "surface": "#fafafb",
+      "surfaceRaised": "#ffffff",
+      "text": "#252527",
+      "muted": "#57575e",
+      "border": "#d8d8dc",
+      "controlBorder": "#85858d",
+      "accent": "#795312",
+      "onAccent": "#ffffff",
+      "focus": "#795312",
+      "danger": "#a52a36",
+      "hover": "#eeeeef",
+      "pressed": "#e4e4e7"
+    },
+    "dark": {
+      "bg": "#1e1e21",
+      "surface": "#242427",
+      "surfaceRaised": "#29292d",
+      "text": "#f2f2f3",
+      "muted": "#adadb5",
+      "border": "#3a3a40",
+      "controlBorder": "#74747c",
+      "accent": "#e8be6b",
+      "onAccent": "#252018",
+      "focus": "#e8be6b",
+      "danger": "#ffadb5",
+      "hover": "#303034",
+      "pressed": "#39393e"
+    }
+  },
+  "spacing": [
+    2,
+    4,
+    6,
+    8,
+    12,
+    16,
+    20,
+    24,
+    32
+  ],
+  "geometry": {
+    "controlRadius": 6,
+    "panelRadius": 8,
+    "workspaceGap": 6,
+    "workspaceInset": 8,
+    "panelPadding": 12,
+    "panelToolbarHeight": 36
+  },
+  "typography": {
+    "fontFamily": "system-ui, sans-serif",
+    "modernFontFamily": "Inter, \"Adwaita Sans\", Cantarell, system-ui, sans-serif",
+    "monospace": "ui-monospace, monospace",
+    "fontSize": 13,
+    "fontSecondary": 11,
+    "fontHeading": 15,
+    "fontWeight": 400,
+    "fontWeightStrong": 650,
+    "lineHeight": 1.4,
+    "editorFontSize": 14,
+    "editorFontWeight": 550,
+    "editorLineHeight": 1.6,
+    "codeFontSize": 14,
+    "codeFontWeight": 400,
+    "codeLineHeight": 1.5
+  },
+  "density": {
+    "compact": {
+      "controlHeight": 28
+    },
+    "comfortable": {
+      "controlHeight": 34
+    }
+  },
+  "motion": {
+    "durationMs": 120,
+    "caretDurationMs": 150
+  }
+}

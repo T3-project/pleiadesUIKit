@@ -1,0 +1,37 @@
+/* GTK owns this decoration node outside the webview. Its shadow extents and
+   narrow resize margin are also used for Mutter's geometry and input region. */
+window.pleiades-csd > decoration {
+  background-color: transparent;
+  background-image: none;
+  border: 0;
+  padding: 0;
+  margin: {{decorationMargin}}px;
+  border-radius: {{windowRadius}}px;
+  /* Focus follows mouse can repeatedly enter/leave the native resize edge.
+     Do not inherit a GTK theme transition that animates window geometry. */
+  transition: none;
+  box-shadow: {{active}};
+}
+
+window.pleiades-csd:backdrop > decoration {
+  /* GTK derives allocation, shadow extents and input borders from these
+     dimensions. Keep every layer in the same order and at the same size as
+     the active state; only alpha may change when focus leaves the window. */
+  box-shadow: {{backdrop}};
+}
+
+/* A tiled window must not reserve invisible space against its neighbours.
+   Explicit rules are needed because our selector overrides the GTK theme. */
+window.pleiades-csd.maximized > decoration,
+window.pleiades-csd.fullscreen > decoration,
+window.pleiades-csd.tiled > decoration,
+window.pleiades-csd.tiled-top > decoration,
+window.pleiades-csd.tiled-right > decoration,
+window.pleiades-csd.tiled-bottom > decoration,
+window.pleiades-csd.tiled-left > decoration {
+  box-shadow: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  border-radius: 0;
+}

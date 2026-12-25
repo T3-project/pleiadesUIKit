@@ -4,7 +4,8 @@ Kho SDK dùng npm workspace cho package frontend và Cargo workspace cho plugin 
 
 ## Ranh giới
 
-- `design` lưu JSON trung lập và JSON Schema. `npm run tokens` sinh TS và CSS từ dữ liệu này. Build kiểm tra file sinh đã đồng bộ.
+- [Pleiades Core](core/README.md) chứa thông số khung cửa sổ chung. Các package hiện tại cùng plugin Rust tạo thành Balanced SDK.
+- `packages/design/balanced.json` cung cấp token riêng của Balanced. `npm run tokens` kết hợp Core để sinh tokens.json công khai, TS, CSS theme, CSS desktop và GTK. Build kiểm tra tất cả đầu ra.
 - `theme` xử lý schema và thứ tự ưu tiên defaults → shared → app → reduced motion. Tauri transport nằm tại `@pleiades/theme/tauri`. Provider ghi CSS variables lên document để dialog và phần ứng dụng tự vẽ chia sẻ theme.
 - `ui` dùng React và CSS variables. Hành vi mặc định dựa trên HTML chuẩn. Các panel có thể lồng nhau, mỗi SplitView đo phần diện tích được bố trí. Focus, label và trạng thái được công khai qua API.
 - `desktop` dùng Tauri JS cho điều khiển cửa sổ, zoom, trạng thái native và close guard. Browser preview dùng CSS zoom và vô hiệu hóa control native.
