@@ -25,11 +25,14 @@ def git(*args):
     return subprocess.check_output(["git", *args], text=True).strip()
 
 
+def sdk_paths(paths):
+    return [p for p in paths if p.startswith(SOURCE) and
+            not (p.endswith(".md") or ".test." in p or "/tests/" in p)]
+
+
 def bump(base, paths, messages):
     require(re.fullmatch(SEMVER, base), "Invalid base version")
-    relevant = [p for p in paths if p.startswith(SOURCE) and
-                not (p.endswith(".md") or ".test." in p or "/tests/" in p)]
-    if not relevant:
+    if not sdk_paths(paths):
         return ""
     major, minor, patch = map(int, base.split("."))
     if re.search(r"^(?:\w+(?:\([^)]*\))?!:|BREAKING[ -]CHANGE:)", messages, re.M):
@@ -48,8 +51,12 @@ def plan():
         require(base == "0.1.0", "Unexpected untagged SDK")
         return "0.2.0"
     require(tags[0] == "v" + base, "Source version differs from latest SDK tag")
-    paths = git("diff", "--name-only", tags[0], "HEAD").splitlines()
-    messages = git("log", "--no-merges", "--format=%B", tags[0] + "..HEAD")
+    paths = sdk_paths(git("diff", "--name-only", tags[0], "HEAD").splitlines())
+    if not paths:
+        return ""
+    # A feat or breaking marker in CI or documentation must not promote a later SDK fix.
+    messages = git("--literal-pathspecs", "log", "--no-merges", "--format=%B",
+                   tags[0] + "..HEAD", "--", *paths)
     return bump(base, paths, messages)
 
 

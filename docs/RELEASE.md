@@ -4,7 +4,7 @@ Workflow Balanced SDK chạy khi mở PR, push main hoặc chạy thủ công. C
 
 ## Chọn phiên bản
 
-Lần đầu phát hành Core tăng từ 0.1.0 lên 0.2.0. Sau đó workflow so các tệp SDK với tag SemVer mới nhất trên nhánh. Không phát hành khi chỉ thay đổi tài liệu, test hoặc cấu hình CI. Thay đổi SDK mặc định tăng patch. Commit feat tăng minor. Dùng dấu ! trước dấu hai chấm hoặc dòng BREAKING CHANGE trong nội dung commit khi đổi API không tương thích. Khi đó tăng minor trong chuỗi 0.x và tăng major từ 1.0.0 trở đi. Ghi chi tiết chuyển đổi vào mục Unreleased trong CHANGELOG.md trước khi merge.
+Lần đầu phát hành Core tăng từ 0.1.0 lên 0.2.0. Sau đó workflow so các tệp SDK với tag SemVer mới nhất trên nhánh. Không phát hành khi chỉ thay đổi tài liệu, test hoặc cấu hình CI. Thay đổi SDK mặc định tăng patch. Chỉ xét thông điệp commit chạm vào các tệp SDK còn thay đổi so với tag. Commit feat trong nhóm đó tăng minor. Dùng dấu ! trước dấu hai chấm hoặc dòng BREAKING CHANGE trong nội dung commit khi đổi API không tương thích. Khi đó tăng minor trong chuỗi 0.x và tăng major từ 1.0.0 trở đi. Ghi chi tiết chuyển đổi vào mục Unreleased trong CHANGELOG.md trước khi merge.
 
 ## Kiểm chứng
 
