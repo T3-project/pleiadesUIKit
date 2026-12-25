@@ -4,7 +4,8 @@ pleiadesUIKit là SDK polyrepo. App dùng package có phiên bản. Gallery ở 
 
 | Thay đổi | Mở trước |
 | --- | --- |
-| Token, màu, spacing | `packages/design/tokens.json` và `tokens.schema.json` |
+| Token, màu, spacing | `packages/design/balanced.json` và `packages/design/tokens.schema.json` |
+| Khung cửa sổ dùng chung | `core/README.md`, `core/window/*.json`, `core/schemas/window.schema.json` và hai template CSS .in |
 | Theme và override | `packages/theme/src/settings.ts`, `runtime.ts` |
 | Control và layout | `packages/ui/src/index.ts` và nhóm liên quan |
 | CSD, zoom, close | `packages/desktop/src/index.ts` và `crates/pleiades-desktop/src/lib.rs` |

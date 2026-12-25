@@ -1,0 +1,7 @@
+{
+  "windowRadius": 8,
+  "borderWidth": 1,
+  "resizeEdge": 4,
+  "resizeCorner": 9,
+  "decorationMargin": 6
+}
