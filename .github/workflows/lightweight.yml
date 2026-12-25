@@ -14,6 +14,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y libfontconfig1-dev libxkbcommon-dev
       - run: |
           cargo fmt --manifest-path crates/pleiades-lightweight/Cargo.toml --check
           bash crates/pleiades-lightweight/test-consumer.sh
