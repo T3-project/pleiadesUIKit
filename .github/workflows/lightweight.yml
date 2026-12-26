@@ -1,20 +1,64 @@
 name: Lightweight SDK
 on:
   pull_request:
-    paths: ['core/window/**', 'crates/pleiades-lightweight/**', '.github/workflows/lightweight.yml']
+    paths: ['scripts/lightweight.py', 'core/window/**', 'crates/pleiades-lightweight/**', '.github/workflows/lightweight.yml']
   push:
     branches: [main]
-    paths: ['core/window/**', 'crates/pleiades-lightweight/**', '.github/workflows/lightweight.yml']
+    paths: ['scripts/lightweight.py', 'core/window/**', 'crates/pleiades-lightweight/**', '.github/workflows/lightweight.yml']
 permissions:
   contents: read
+concurrency:
+  group: lightweight-${{ github.event_name == 'push' && 'release' || github.run_id }}
+  cancel-in-progress: false
 jobs:
   consumer:
     runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+      commit: ${{ steps.plan.outputs.commit }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+          fetch-depth: 0
+      - id: plan
+        run: python3 -B scripts/lightweight.py
       - run: sudo apt-get update && sudo apt-get install -y libfontconfig1-dev libxkbcommon-dev
       - run: |
           cargo fmt --manifest-path crates/pleiades-lightweight/Cargo.toml --check
           bash crates/pleiades-lightweight/test-consumer.sh
+  publish:
+    needs: consumer
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      github.repository == 'T3-project/pleiadesUIKit' && !github.event.repository.private &&
+      needs.consumer.outputs.version != ''
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.consumer.outputs.version }}
+      COMMIT: ${{ needs.consumer.outputs.commit }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+      - name: Publish the tested Slint revision without changing Balanced latest
+        run: |
+          set -euo pipefail
+          tag="lightweight-v$VERSION"
+          python3 -B -c 'import sys,os; sys.path.insert(0,"scripts"); import lightweight; lightweight.stamp(os.environ["VERSION"])'
+          test "$(git rev-parse HEAD)" = "$COMMIT"
+          main=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          git fetch --no-tags origin main
+          git merge-base --is-ancestor "$GITHUB_SHA" "$main"
+          git diff --exit-code "$GITHUB_SHA" "$main" -- core/window crates/pleiades-lightweight
+          git push origin "HEAD:refs/tags/$tag"
+          test "$(git ls-remote origin "refs/tags/$tag" | cut -f1)" = "$COMMIT"
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            notes=$(printf 'SDK commit %s\nVersion %s\nSource %s\n' "$COMMIT" "$VERSION" "$GITHUB_SHA")
+            gh release create "$tag" --verify-tag --target "$GITHUB_SHA" --latest=false \
+              --title "Pleiades Lightweight $VERSION" --notes "$notes"
+          fi
+          test "$(gh release view "$tag" --json body --jq '.body' | head -1)" = "SDK commit $COMMIT"

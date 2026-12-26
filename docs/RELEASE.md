@@ -19,3 +19,15 @@ Sau phát hành, đối chiếu tag, commit trong manifest và chín digest trê
 Sau push thành công, workflow Notify Balanced consumers đối chiếu commit cha của tag mới nhất với SHA của lượt phát hành. Nếu khớp, lấy các mục đang bật, không tạm dừng và dùng Balanced từ config/applications.json trong T3-project/packages. Mỗi job xác minh ID, yêu cầu token GitHub App chỉ có quyền Actions write cho một ứng dụng và kích hoạt update-sdk.yml trên main của app đó. Lỗi của một app không hủy các app khác.
 
 Thiết lập biến T3_APP_CLIENT_ID và chính sách OIDC cho workflow notify-consumers.yml trên main. Chỉ cấp quyền cho ứng dụng đã đăng ký. Có thể chạy thủ công trên main để gửi lại thông báo mới nhất khi thêm ứng dụng hoặc phục hồi sau gián đoạn. Ứng dụng phải tự kiểm tra tag, manifest và digest.
+
+## Lightweight SDK
+
+Lightweight dùng tag riêng `lightweight-vX.Y.Z`. Lần đầu dùng version của crate.
+Sau đó, đối chiếu nguồn tag trước với Cargo.toml, src của crate và core/window.
+Quy tắc tăng SemVer giống Balanced. Commit chỉ đổi version thuộc tag để không
+tranh cập nhật main khi cả hai Tier thay đổi. Ghim SHA của tag và phiên bản
+ghi trong manifest tại tag. Release đặt latest=false để giữ kênh Balanced.
+Consumer CI biên dịch ví dụ từ README bằng đúng commit trước khi phát hành.
+
+Notify SDK consumers dùng chung chính sách OIDC, lọc tier từ đường dẫn workflow
+và đối chiếu SHA nguồn. Để gửi lại, chọn tier lightweight khi chạy thủ công.

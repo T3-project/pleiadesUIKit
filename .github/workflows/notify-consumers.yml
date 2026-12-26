@@ -1,10 +1,15 @@
-name: Notify Balanced consumers
+name: Notify SDK consumers
 on:
   workflow_run:
-    workflows: [Balanced SDK]
+    workflows: [Balanced SDK, Lightweight SDK]
     types: [completed]
     branches: [main]
   workflow_dispatch:
+    inputs:
+      tier:
+        type: choice
+        options: [balanced, lightweight]
+        default: balanced
 
 permissions:
   contents: read
@@ -16,7 +21,7 @@ jobs:
       (github.event_name == 'workflow_dispatch' ||
        (github.event.workflow_run.event == 'push' &&
         github.event.workflow_run.head_repository.id == github.event.repository.id &&
-        github.event.workflow_run.path == '.github/workflows/release.yml' &&
+        (github.event.workflow_run.path == '.github/workflows/release.yml' || github.event.workflow_run.path == '.github/workflows/lightweight.yml') &&
         github.event.workflow_run.conclusion == 'success'))
     runs-on: ubuntu-24.04
     outputs:
@@ -26,19 +31,25 @@ jobs:
         id: resolve
         env:
           GH_TOKEN: ${{ github.token }}
+          TIER: ${{ inputs.tier || (github.event.workflow_run.path == '.github/workflows/lightweight.yml' && 'lightweight' || 'balanced') }}
           SOURCE: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -euo pipefail
-          tag=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
-          [[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          commit=$(gh api "repos/$GITHUB_REPOSITORY/commits/$tag" --jq .sha)
-          parent=$(gh api "repos/$GITHUB_REPOSITORY/commits/$tag" --jq '.parents[0].sha')
+          if [[ $TIER == lightweight ]]; then
+            tag=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.draft == false and .prerelease == false) | .tag_name' |
+              grep -E '^lightweight-v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
+            parent=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq '.body | split("Source ")[1] | split("\n")[0]')
+          else
+            tag=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+            [[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+            parent=$(gh api "repos/$GITHUB_REPOSITORY/commits/$tag" --jq '.parents[0].sha')
+          fi
           if [[ -n $SOURCE && $parent != "$SOURCE" ]]; then
             echo 'apps=[]' >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          echo "Balanced $tag, commit $commit"
-          apps=$(gh api -H 'Accept: application/vnd.github.raw+json' repos/T3-project/packages/contents/config/applications.json --jq '[.[] | select(.enabled == true and .paused == false and .tier == "balanced") |
+          echo "$TIER $tag"
+          apps=$(gh api -H 'Accept: application/vnd.github.raw+json' repos/T3-project/packages/contents/config/applications.json --jq '[.[] | select(.enabled == true and .paused == false and .tier == "'"$TIER"'" ) |
             {name: (.repository | capture("^T3-project/(?<repo>[a-zA-Z0-9_-][a-zA-Z0-9_.-]*)$").repo), id: .repository_id}]')
           echo "apps=$apps" >> "$GITHUB_OUTPUT"
   notify:
