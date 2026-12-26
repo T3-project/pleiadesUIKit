@@ -1,5 +1,7 @@
 # pleiadesUIKit
 
+[Lightweight SDK](crates/pleiades-lightweight/README.md) dùng Rust và Slint, đọc Pleiades Core khi biên dịch.
+
 pleiadesUIKit cung cấp design tokens, theme dùng chung và các thành phần React cho ứng dụng desktop Tauri 2. Gallery là ứng dụng desktop dùng SDK qua các package `@pleiades/*`. Mỗi ứng dụng có thể phát hành và nâng cấp dependency theo phiên bản riêng.
 
 [Pleiades Core](core/README.md) quy định hình học và hành vi cửa sổ. Bộ package React, Tauri và plugin Rust hiện tại là **Balanced SDK**. Các Tier khác có thể dùng cùng thông số mà không cần React.

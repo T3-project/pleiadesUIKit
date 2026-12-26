@@ -1,0 +1,20 @@
+name: Lightweight SDK
+on:
+  pull_request:
+    paths: ['core/window/**', 'crates/pleiades-lightweight/**', '.github/workflows/lightweight.yml']
+  push:
+    branches: [main]
+    paths: ['core/window/**', 'crates/pleiades-lightweight/**', '.github/workflows/lightweight.yml']
+permissions:
+  contents: read
+jobs:
+  consumer:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y libfontconfig1-dev libxkbcommon-dev
+      - run: |
+          cargo fmt --manifest-path crates/pleiades-lightweight/Cargo.toml --check
+          bash crates/pleiades-lightweight/test-consumer.sh
