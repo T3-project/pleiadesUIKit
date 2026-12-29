@@ -90,6 +90,11 @@ export const modernThemeDefaults: ThemeOverrides = Object.freeze({
   appearance: Object.freeze({ palette: 'modern', density: 'compact' }),
 });
 
+export const pleiadesThemeDefaults: ThemeOverrides = Object.freeze({
+  appearance: Object.freeze({ palette: 'pleiades', density: 'comfortable', workspaceInset: 0 }),
+  window: Object.freeze({ titlebarHeight: tokens.pleiades.metrics.panelToolbarHeight }),
+});
+
 export function parseTheme(text: string): ThemeConfig {
   const value: unknown = JSON.parse(text);
   const migrated = migrate(value);
@@ -146,17 +151,25 @@ export function resolveTheme(
     ...application.appearance,
   };
   const scheme = appearance.mode === 'system' ? preferences.dark ? 'dark' : 'light' : appearance.mode;
-  const colors = appearance.palette === 'modern' ? tokens.modernColors : tokens.colors;
+  const pleiades = appearance.palette === 'pleiades';
+  const profile = tokens.pleiades;
+  const colors = pleiades ? tokens.pleiadesColors : appearance.palette === 'modern' ? tokens.modernColors : tokens.colors;
   const palette = colors[scheme];
   const accent = appearance.accent ?? palette.accent;
-  const controlAccent = readableAccent(accent, palette.surface, palette.text, 3);
+  const standard = pleiades && !appearance.accent;
+  const controlAccent = standard ? tokens.pleiadesColors[scheme].action : readableAccent(accent, palette.surface, palette.text, 3);
+  // The active navigation row is tinted towards the label color. Leave
+  // extra headroom there, including when an app supplies a pale custom hue.
+  const textAccent = pleiades && appearance.accent
+    ? readableAccent(accent, palette.bg, palette.text, scheme === 'light' ? 6.2 : 7)
+    : readableAccent(accent, palette.bg, palette.text);
   const strongForeground = contrastRatio(controlAccent, '#000000') >= contrastRatio(controlAccent, '#ffffff')
     ? '#000000'
     : '#ffffff';
   const window = { radius: tokens.geometry.windowRadius, titlebarHeight: tokens.geometry.headerHeight, controlPlacement: 'system' as const, ...baseline.window, ...shared.window, ...application.window };
   const motion = {
     enabled: true,
-    durationMs: tokens.motion.durationMs,
+    durationMs: pleiades ? profile.durationMs : tokens.motion.durationMs,
     caretDurationMs: tokens.motion.caretDurationMs,
     smoothCaret: true,
     smoothScrolling: true,
@@ -169,7 +182,10 @@ export function resolveTheme(
   motion.enabled &&= !motion.reducedMotion;
   motion.smoothCaret &&= motion.enabled;
   motion.smoothScrolling &&= motion.enabled;
-  const typography = resolveTypography(...[baseline, shared, application].map(layer => mergeTypography(
+  const typography = resolveTypography(pleiades ? {
+    ui: { fontSize: profile.fontSize, fontWeight: profile.fontWeight, lineHeight: profile.lineHeight },
+    editor: { fontSize: profile.editorFontSize, fontWeight: profile.editorFontWeight, lineHeight: profile.editorLineHeight },
+  } : {}, ...[baseline, shared, application].map(layer => mergeTypography(
     { ui: { fontFamily: layer.appearance?.fontFamily, fontSize: layer.appearance?.fontSize, fontWeight: layer.appearance?.fontWeight } },
     layer.typography,
   )));
@@ -180,15 +196,20 @@ export function resolveTheme(
     css: {
       '--p-accent': accent,
       '--p-accent-ui': controlAccent,
-      '--p-on-accent': strongForeground,
-      '--p-focus': readableAccent(accent, palette.surface, palette.text),
+      '--p-on-accent': standard ? palette.onAccent : strongForeground,
+      '--p-accent-text': textAccent,
+      ...(pleiades && appearance.accent ? {
+        '--p-selection': 'color-mix(in srgb, var(--p-accent-text) 11%, var(--p-surface-raised))',
+        '--p-current': 'color-mix(in srgb, var(--p-accent-text) 16%, var(--p-bg))',
+      } : {}),
+      '--p-focus': standard ? palette.focus : readableAccent(accent, palette.surface, palette.text),
       '--p-control-radius': `${appearance.controlRadius}px`,
       '--p-panel-radius': `${appearance.panelRadius}px`,
       '--p-workspace-gap': `${appearance.workspaceGap}px`,
       '--p-workspace-inset': `${appearance.workspaceInset}px`,
       '--p-window-radius': `${window.radius}px`,
       '--p-header-height': `${window.titlebarHeight}px`,
-      ...typographyProperties(typography, appearance.palette === 'modern'),
+      ...typographyProperties(typography, appearance.palette === 'modern', pleiades),
       '--p-duration': `${motion.enabled ? motion.durationMs : 0}ms`,
       '--p-caret-duration': `${motion.enabled ? motion.caretDurationMs : 0}ms`,
     },

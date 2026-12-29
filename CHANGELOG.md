@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Thêm giao diện Pleiades cho Balanced. Dùng `pleiadesThemeDefaults` từ `@pleiades/theme` để bật bảng màu sáng và tối, chữ giao diện 14 px, chữ soạn thảo 16 px và thanh công cụ 48 px. Giữ nguyên Classic và Modern. Xem [quy chuẩn](docs/DESIGN.md).
+
 ## 0.2.1
 
 - [Thay đổi trong mã nguồn](https://github.com/T3-project/pleiadesUIKit/commit/72570fa54c1e1f50229749074564974bcbeeba3e).

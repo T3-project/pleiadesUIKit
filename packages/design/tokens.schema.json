@@ -11,7 +11,9 @@
     "geometry",
     "typography",
     "density",
-    "motion"
+    "motion",
+    "pleiadesColors",
+    "pleiades"
   ],
   "additionalProperties": false,
   "properties": {
@@ -242,6 +244,147 @@
     },
     "modernColors": {
       "$ref": "#/$defs/colorModes"
+    },
+    "pleiadesColors": {
+      "$ref": "#/$defs/colorModes"
+    },
+    "pleiades": {
+      "type": "object",
+      "required": [
+        "fontFamily",
+        "fontSize",
+        "fontWeight",
+        "lineHeight",
+        "editorFontSize",
+        "editorFontWeight",
+        "editorLineHeight",
+        "durationMs",
+        "popoverMs",
+        "panelMs",
+        "metrics"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "fontFamily": {
+          "type": "string"
+        },
+        "fontSize": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fontWeight": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "lineHeight": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 2.4
+        },
+        "editorFontSize": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "editorFontWeight": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "editorLineHeight": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 2.4
+        },
+        "durationMs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "popoverMs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "panelMs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "metrics": {
+          "type": "object",
+          "required": [
+            "controlHeight",
+            "panelToolbarHeight",
+            "navRowHeight",
+            "dialogRadius",
+            "popupRadius",
+            "imageRadius",
+            "focusWidth",
+            "resizeHit",
+            "fontPreview",
+            "fontItem",
+            "fontSection",
+            "fontSubheading",
+            "fontTitleMin",
+            "fontTitleMax"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "controlHeight": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "panelToolbarHeight": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "navRowHeight": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "dialogRadius": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "popupRadius": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "imageRadius": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "focusWidth": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "resizeHit": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "fontPreview": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "fontItem": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "fontSection": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "fontSubheading": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "fontTitleMin": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "fontTitleMax": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
     }
   },
   "$defs": {
@@ -329,6 +472,26 @@
           "pattern": "^#[0-9a-fA-F]{6}$"
         },
         "pressed": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "ink": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "icon": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "selection": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "current": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "action": {
           "type": "string",
           "pattern": "^#[0-9a-fA-F]{6}$"
         }

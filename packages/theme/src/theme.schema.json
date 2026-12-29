@@ -17,7 +17,8 @@
         "palette": {
           "enum": [
             "default",
-            "modern"
+            "modern",
+            "pleiades"
           ]
         },
         "mode": {

@@ -48,7 +48,7 @@ export function Appearance({ setOverrides, onReset, preset, setPreset, zoom, onZ
         </label>
         <label className="setting">Palette
           <Select value={appearance.palette} onChange={event => appearanceChange({ palette: event.target.value as AppearanceSettings['palette'] })}>
-            <option value="modern">Modern</option><option value="default">Classic</option>
+            <option value="pleiades">Pleiades</option><option value="modern">Modern</option><option value="default">Classic</option>
           </Select>
         </label>
         <label className="setting">Accent

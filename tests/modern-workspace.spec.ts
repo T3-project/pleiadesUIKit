@@ -87,3 +87,20 @@ test('each full preview uses the workspace and preserves Notes edits across entr
     }
   }
 });
+
+test('Pleiades palette keeps the density switch and reduced motion independent', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/');
+  await page.getByRole('combobox', { name: 'Palette', exact: true }).selectOption('pleiades');
+  await page.getByRole('combobox', { name: 'Density', exact: true }).selectOption('comfortable');
+  const read = (name: string) => page.locator('html').evaluate((el, key) => getComputedStyle(el).getPropertyValue(key).trim(), name);
+  await expect.poll(() => read('--p-control-height')).toBe('32px');
+  await expect.poll(() => read('--p-panel-toolbar-height')).toBe('48px');
+  await expect.poll(() => read('--p-editor-font-size')).toBe('16px');
+  await expect.poll(() => read('--p-selection')).toBe(tokens.pleiadesColors.light.selection);
+  await page.getByRole('combobox', { name: 'Density', exact: true }).selectOption('compact');
+  await expect.poll(() => read('--p-control-height')).toBe('28px');
+  await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'dark' });
+  await expect.poll(() => read('--p-selection')).toBe(tokens.pleiadesColors.dark.selection);
+  await expect.poll(() => read('--p-panel-duration')).toBe('0ms');
+});

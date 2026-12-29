@@ -2,12 +2,13 @@
 .p-popup {
   box-sizing: border-box;
   border: var(--p-border-width) solid var(--p-border);
-  border-radius: var(--p-panel-radius);
+  border-radius: var(--p-popup-radius, var(--p-panel-radius));
   background: var(--p-surface-raised);
   color: var(--p-text);
   font: inherit;
 }
 .p-dialog {
+  border-radius: var(--p-dialog-radius, var(--p-panel-radius));
   width: min(440px, calc(100vw - var(--p-space-32)));
   max-height: calc(100vh - var(--p-space-32));
   padding: var(--p-space-16);
