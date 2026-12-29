@@ -54,7 +54,7 @@
   cursor: pointer;
 }
 .p-tree-label:hover { background: var(--p-hover); }
-.p-tree-item[aria-selected='true'] > .p-tree-label { background: var(--p-pressed); }
+.p-tree-item[aria-selected='true'] > .p-tree-label { background: var(--p-current, var(--p-pressed)); }
 .p-tree-item:focus-visible { outline: none; }
 .p-tree-item:focus-visible > .p-tree-label { outline: 2px solid var(--p-focus); outline-offset: -2px; }
 .p-tree-marker { min-inline-size: var(--p-control-height); text-align: center; color: var(--p-muted); }

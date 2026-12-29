@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { contrastRatio, tokens } from '@pleiades/design';
-import { modernThemeDefaults, parseTheme, resolveTheme, subscribeTheme } from '@pleiades/theme';
+import { modernThemeDefaults, pleiadesThemeDefaults, parseTheme, resolveTheme, subscribeTheme } from '@pleiades/theme';
 import type { ThemeSnapshot, ThemeState } from '@pleiades/theme';
 
 describe('design tokens and theme settings', () => {
@@ -59,6 +59,28 @@ describe('design tokens and theme settings', () => {
     const overridden = resolveTheme(shared, { appearance: { palette: 'modern', workspaceGap: 4 } }, preferences, modernThemeDefaults);
     expect(overridden.appearance.palette).toBe('modern');
     expect(overridden.css['--p-workspace-gap']).toBe('4px');
+  });
+
+  it.each(['light', 'dark'] as const)('resolves the Pleiades reading surfaces in %s mode', mode => {
+    const theme = resolveTheme(parseTheme(JSON.stringify({ schemaVersion: 1, appearance: { mode } })),
+      {}, undefined, pleiadesThemeDefaults);
+    const colors = tokens.pleiadesColors[mode];
+    expect(theme.typography.ui).toMatchObject({ fontSize: 14, fontWeight: 450 });
+    expect(theme.typography.editor).toMatchObject({ fontSize: 16, fontWeight: 400, lineHeight: 1.6 });
+    expect(theme.window.titlebarHeight).toBe(48);
+    expect(theme.css['--p-accent-ui']).toBe(colors.action);
+    expect(theme.css['--p-accent-text']).toBe(colors.accent);
+    for (const background of [colors.bg, colors.surface, colors.surfaceRaised, colors.selection, colors.current]) {
+      expect(contrastRatio(colors.muted, background)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(colors.accent, background)).toBeGreaterThanOrEqual(4.5);
+    }
+    expect(contrastRatio(colors.action, colors.onAccent)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(colors.controlBorder, colors.surfaceRaised)).toBeGreaterThanOrEqual(3);
+    const custom = resolveTheme(parseTheme('{"schemaVersion":1,"appearance":{"palette":"pleiades"}}'),
+      { appearance: { accent: colors.bg, mode }, typography: { editor: { fontSize: 21 } } });
+    expect(custom.typography.editor.fontSize).toBe(21);
+    expect(custom.css['--p-accent']).toBe(colors.bg);
+    expect(contrastRatio(custom.css['--p-accent-text'], colors.bg)).toBeGreaterThanOrEqual(4.5);
   });
 
   it('migrates v0 appearance, preserves zero and honors explicit app overrides and reduced motion', () => {

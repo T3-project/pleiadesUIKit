@@ -73,7 +73,8 @@
     16,
     20,
     24,
-    32
+    32,
+    48
   ],
   "geometry": {
     "controlRadius": 6,
@@ -111,5 +112,75 @@
   "motion": {
     "durationMs": 120,
     "caretDurationMs": 150
+  },
+  "pleiadesColors": {
+    "light": {
+      "bg": "#f5f5fa",
+      "surface": "#fcfcfe",
+      "surfaceRaised": "#ffffff",
+      "text": "#212331",
+      "muted": "#5f6175",
+      "border": "#e4e4ec",
+      "controlBorder": "#86879a",
+      "accent": "#6146cc",
+      "onAccent": "#ffffff",
+      "focus": "#6545d6",
+      "danger": "#b22a42",
+      "hover": "#ebebf3",
+      "pressed": "#dedcf0",
+      "ink": "#343644",
+      "icon": "#55596b",
+      "selection": "#efebff",
+      "current": "#e6e0ff",
+      "action": "#6449d7"
+    },
+    "dark": {
+      "bg": "#1b1c24",
+      "surface": "#20212b",
+      "surfaceRaised": "#252630",
+      "text": "#f2f1fa",
+      "muted": "#b5b5c7",
+      "border": "#383947",
+      "controlBorder": "#898b9e",
+      "accent": "#bdabff",
+      "onAccent": "#241a3c",
+      "focus": "#bba9ff",
+      "danger": "#ff9cab",
+      "hover": "#323241",
+      "pressed": "#46445b",
+      "ink": "#e1e0eb",
+      "icon": "#c3c4d4",
+      "selection": "#373052",
+      "current": "#42376a",
+      "action": "#bdaaff"
+    }
+  },
+  "pleiades": {
+    "fontFamily": "Inter, \"Adwaita Sans\", \"Noto Sans\", system-ui, sans-serif",
+    "fontSize": 14,
+    "fontWeight": 450,
+    "lineHeight": 1.428571,
+    "editorFontSize": 16,
+    "editorFontWeight": 400,
+    "editorLineHeight": 1.6,
+    "durationMs": 100,
+    "popoverMs": 150,
+    "panelMs": 250,
+    "metrics": {
+      "controlHeight": 32,
+      "panelToolbarHeight": 48,
+      "navRowHeight": 36,
+      "dialogRadius": 16,
+      "popupRadius": 12,
+      "imageRadius": 12,
+      "focusWidth": 2,
+      "resizeHit": 8,
+      "fontPreview": 13,
+      "fontItem": 15,
+      "fontSection": 18,
+      "fontSubheading": 20,
+      "fontTitleMin": 22,
+      "fontTitleMax": 32
+    }
   }
 }

@@ -49,8 +49,8 @@ function familyStack(family: string, fallback: string, defaultFamily = 'system-u
   return `${JSON.stringify(family)}, ${fallback}`;
 }
 
-export function typographyProperties({ ui, editor, code }: ResolvedTypography, modern: boolean) {
-  const family = modern ? type.modernFontFamily : type.fontFamily;
+export function typographyProperties({ ui, editor, code }: ResolvedTypography, modern: boolean, pleiades = false) {
+  const family = pleiades ? tokens.pleiades.fontFamily : modern ? type.modernFontFamily : type.fontFamily;
   const codeFamily = familyStack(code.fontFamily, type.monospace, 'monospace');
   return {
     '--p-font-family': familyStack(ui.fontFamily, family),
